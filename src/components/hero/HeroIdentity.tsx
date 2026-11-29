@@ -1,13 +1,16 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { useReducedMotion } from "framer-motion";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { Hero3DBook } from "@/components/hero/Hero3DBook";
 import { HeroTypewriter } from "@/components/hero/HeroTypewriter";
-import { DustParticleOverlay } from "@/components/hero/DustParticleOverlay";
+import {
+  ParticleImageTransition,
+  type ParticleSlideDescriptor,
+} from "@/components/hero/ParticleImageTransition";
 import { resolveAssetUrl } from "@/lib/asset-url";
 import type { HeroPromoSlide } from "@/types/site";
 
@@ -40,54 +43,84 @@ export const HeroIdentity: React.FC<HeroIdentityProps> = ({
 }) => {
   const prefersReduced = useReducedMotion();
 
-  const validSlides = heroSlides.filter((s) => s && s.title);
+  const validSlides = useMemo(() => heroSlides.filter((s) => s && s.title), [heroSlides]);
   const totalStates = 1 + validSlides.length;
 
   const [activeIndex, setActiveIndex] = useState(0);
   const [transitionCount, setTransitionCount] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
 
-  useEffect(() => {
-    if (validSlides.length === 0 || isPaused || prefersReduced) return;
-    const intervalMs = Math.max(2, heroTransitionSeconds) * 1000;
-    const timer = setInterval(() => {
-      setActiveIndex((prev) => (prev + 1) % totalStates);
-      setTransitionCount((c) => c + 1);
-    }, intervalMs);
-    return () => clearInterval(timer);
-  }, [validSlides.length, isPaused, prefersReduced, heroTransitionSeconds, totalStates]);
-
   const safeIndex = activeIndex < totalStates ? activeIndex : 0;
   const activePromo = safeIndex > 0 ? validSlides[safeIndex - 1] : null;
   const useTypewriter = transitionCount > 0 && !prefersReduced;
 
-  // Dust dispersion dissolve on exit + materialize on enter (no layout shift)
-  const dustExit = prefersReduced
-    ? { opacity: 0 }
-    : {
-        opacity: 0,
-        filter: "blur(14px)",
-        scale: 1.03,
-        clipPath: "inset(0% 0% 100% 0%)",
-      };
+  const [visualKey, setVisualKey] = useState<string>("portrait");
+  const [isVisualAnimating, setIsVisualAnimating] = useState(false);
 
-  const dustInitial = prefersReduced
-    ? { opacity: 0 }
-    : {
-        opacity: 0,
-        filter: "blur(10px)",
-        scale: 0.96,
-        clipPath: "inset(100% 0% 0% 0%)",
-      };
+  // Wait at least 5 full seconds AFTER the image finishes appearing before advancing
+  useEffect(() => {
+    if (validSlides.length === 0 || isPaused || prefersReduced || isVisualAnimating) return;
+    const dwellMs = Math.max(5, heroTransitionSeconds) * 1000 + 350;
+    const timer = setTimeout(() => {
+      setActiveIndex((prev) => (prev + 1) % totalStates);
+      setTransitionCount((c) => c + 1);
+    }, dwellMs);
+    return () => clearTimeout(timer);
+  }, [
+    validSlides.length,
+    isPaused,
+    prefersReduced,
+    isVisualAnimating,
+    heroTransitionSeconds,
+    totalStates,
+  ]);
 
-  const dustAnimate = prefersReduced
-    ? { opacity: 1 }
-    : {
-        opacity: 1,
-        filter: "blur(0px)",
-        scale: 1,
-        clipPath: "inset(0% 0% 0% 0%)",
+  const buildSlideDescriptor = useCallback(
+    (index: number): ParticleSlideDescriptor => {
+      if (index === 0) {
+        return {
+          key: "portrait",
+          src: resolveAssetUrl(portraitUrl) || "/images/portrait.png",
+          mode: "portrait",
+        };
+      }
+      const promo = validSlides[index - 1];
+      const rawPromoSrc =
+        promo?.imageUrl === "/images/books/emon-jodi-hoto.webp"
+          ? "/images/image.png"
+          : promo?.imageUrl;
+      return {
+        key: `promo-${promo?.id || index}`,
+        src: resolveAssetUrl(rawPromoSrc) || "/images/image.png",
+        mode: promo?.is3DBook !== false ? "book" : "flat",
       };
+    },
+    [portraitUrl, validSlides]
+  );
+
+  const targetSlide = useMemo(
+    () => buildSlideDescriptor(safeIndex),
+    [buildSlideDescriptor, safeIndex]
+  );
+
+  const displayedSlide = useMemo(() => {
+    if (visualKey === "portrait") return buildSlideDescriptor(0);
+    const matchIdx = validSlides.findIndex((s, i) => `promo-${s.id || i + 1}` === visualKey);
+    return matchIdx >= 0 ? buildSlideDescriptor(matchIdx + 1) : buildSlideDescriptor(0);
+  }, [visualKey, validSlides, buildSlideDescriptor]);
+
+  const displayedPromo =
+    displayedSlide.key === "portrait"
+      ? null
+      : validSlides.find((s, i) => `promo-${s.id || i + 1}` === displayedSlide.key) || null;
+
+  const handleSwapSlide = useCallback((nextKey: string) => {
+    setVisualKey(nextKey);
+  }, []);
+
+  const handleAnimatingChange = useCallback((animating: boolean) => {
+    setIsVisualAnimating(animating);
+  }, []);
 
   return (
     <section
@@ -227,65 +260,71 @@ export const HeroIdentity: React.FC<HeroIdentityProps> = ({
             )}
           </div>
 
-          {/* Right Column: Fixed-height Dust Dispersion Visual Stage */}
+          {/* Right Column: Fixed-height Image-to-Particle Disintegration & Reassembly Stage */}
           <div className="relative flex h-full items-center justify-center lg:col-span-6 lg:h-[460px] lg:items-end lg:justify-end">
-            <DustParticleOverlay burstKey={transitionCount} />
+            <ParticleImageTransition
+              displayedSlide={displayedSlide}
+              targetSlide={targetSlide}
+              onSwapSlide={handleSwapSlide}
+              onAnimatingChange={handleAnimatingChange}
+              prefersReduced={Boolean(prefersReduced)}
+            />
 
-            <AnimatePresence mode="wait">
-              {!activePromo ? (
-                <motion.div
-                  key="visual-portrait"
-                  initial={transitionCount > 0 ? dustInitial : false}
-                  animate={dustAnimate}
-                  exit={dustExit}
-                  transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
-                  className="relative flex h-full w-full items-end justify-center lg:justify-end"
+            {!displayedPromo ? (
+              <div
+                className={`relative flex h-full w-full items-end justify-center lg:justify-end ${
+                  isVisualAnimating ? "pointer-events-none opacity-0" : "opacity-100"
+                }`}
+              >
+                <div
+                  className={`pointer-events-none absolute -top-4 right-0 z-0 transition-opacity duration-500 select-none sm:right-4 ${
+                    isVisualAnimating ? "opacity-0" : "opacity-100"
+                  }`}
                 >
-                  <div className="pointer-events-none absolute -top-4 right-0 z-0 select-none sm:right-4">
-                    <span className="font-display text-[220px] leading-none font-bold text-neutral-200/80 sm:text-[300px] lg:text-[340px]">
-                      {name.trim().charAt(0).toUpperCase() || "A"}
-                    </span>
-                  </div>
+                  <span className="font-display text-[220px] leading-none font-bold text-neutral-200/80 sm:text-[300px] lg:text-[340px]">
+                    {name.trim().charAt(0).toUpperCase() || "A"}
+                  </span>
+                </div>
 
-                  <div className="relative z-10 h-full w-full max-w-[420px]">
+                <div className="relative z-10 h-full w-full max-w-[420px]">
+                  <Image
+                    src={resolveAssetUrl(portraitUrl)}
+                    alt={name}
+                    fill
+                    priority
+                    sizes="(max-width: 1024px) 100vw, 440px"
+                    className="object-contain object-bottom contrast-110 grayscale"
+                  />
+                </div>
+              </div>
+            ) : (
+              <div
+                className={`relative flex h-full w-full items-center justify-center lg:justify-end lg:pr-8 ${
+                  isVisualAnimating ? "pointer-events-none opacity-0" : "opacity-100"
+                }`}
+              >
+                {displayedPromo.is3DBook !== false ? (
+                  <Hero3DBook
+                    key={displayedSlide.key}
+                    imageUrl={displayedSlide.src}
+                    title={displayedPromo.title}
+                    href={displayedPromo.ctaHref || "/books/emon-jodi-hoto"}
+                  />
+                ) : (
+                  <div
+                    key={displayedSlide.key}
+                    className="relative h-[320px] w-[240px] overflow-hidden shadow-[0_20px_40px_rgba(0,0,0,0.16)] sm:h-[360px] sm:w-[270px]"
+                  >
                     <Image
-                      src={resolveAssetUrl(portraitUrl)}
-                      alt={name}
+                      src={displayedSlide.src}
+                      alt={displayedPromo.title}
                       fill
-                      priority
-                      sizes="(max-width: 1024px) 100vw, 440px"
-                      className="object-contain object-bottom contrast-110 grayscale"
+                      className="object-cover"
                     />
                   </div>
-                </motion.div>
-              ) : (
-                <motion.div
-                  key={`visual-promo-${activePromo.id || safeIndex}`}
-                  initial={dustInitial}
-                  animate={dustAnimate}
-                  exit={dustExit}
-                  transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
-                  className="relative flex h-full w-full items-center justify-center lg:justify-end lg:pr-8"
-                >
-                  {activePromo.is3DBook !== false ? (
-                    <Hero3DBook
-                      imageUrl={activePromo.imageUrl}
-                      title={activePromo.title}
-                      href={activePromo.ctaHref || "/books/emon-jodi-hoto"}
-                    />
-                  ) : (
-                    <div className="relative h-[320px] w-[240px] overflow-hidden shadow-[0_20px_40px_rgba(0,0,0,0.16)] sm:h-[360px] sm:w-[270px]">
-                      <Image
-                        src={resolveAssetUrl(activePromo.imageUrl) || "/images/image.png"}
-                        alt={activePromo.title}
-                        fill
-                        className="object-cover"
-                      />
-                    </div>
-                  )}
-                </motion.div>
-              )}
-            </AnimatePresence>
+                )}
+              </div>
+            )}
           </div>
         </div>
       </div>

@@ -38,6 +38,7 @@ export const Hero3DBook: React.FC<Hero3DBookProps> = ({ imageUrl, title, href })
               src={imgSrc}
               alt={title}
               fill
+              priority
               sizes="(max-width: 640px) 205px, 232px"
               onError={() => {
                 if (imgSrc !== "/images/image.png") {
