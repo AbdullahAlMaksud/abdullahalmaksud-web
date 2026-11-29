@@ -19,7 +19,7 @@ import { Footer } from "@/components/layout/Footer";
 import { ArticleModal, ModalArticleData } from "@/components/interactive/ArticleModal";
 import { ContactEmailModal } from "@/components/interactive/ContactEmailModal";
 import { NetworkErrorView } from "@/components/common/NetworkErrorView";
-import { PageSkeleton } from "@/components/common/PageSkeleton";
+import { HomeSkeleton } from "@/components/common/PageSkeleton";
 import { PORTFOLIO_DATA } from "@/data/portfolio-data";
 import { useSite } from "@/contexts/SiteContext";
 import { useCaseStudiesQuery } from "@/services/case-study";
@@ -231,7 +231,7 @@ export const HomeScreen = () => {
   }
 
   if (isInitialLoading || !site) {
-    return <PageSkeleton />;
+    return <HomeSkeleton />;
   }
 
   const handleOpenArticle = (data: ModalArticleData) => {
