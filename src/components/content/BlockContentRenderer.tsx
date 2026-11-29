@@ -4,17 +4,22 @@ import React, { useState } from "react";
 import ReactMarkdown from "react-markdown";
 import { Check, Copy } from "lucide-react";
 import { resolveAssetUrl } from "@/lib/asset-url";
-import type { ContentBlock, ContentPayload } from "@/types/block";
+import type { ContentBlock, ContentBlockData, ContentPayload } from "@/types/block";
 
 interface BlockContentRendererProps {
   content: ContentPayload;
   className?: string;
 }
 
-/**
- * Technical code block with copy button and language badge
- */
-function CodeBlock({ code, language }: { code: string; language?: string }) {
+function CodeBlock({
+  code,
+  language,
+  filename,
+}: {
+  code: string;
+  language?: string;
+  filename?: string;
+}) {
   const [copied, setCopied] = useState(false);
 
   const handleCopy = async () => {
@@ -30,7 +35,9 @@ function CodeBlock({ code, language }: { code: string; language?: string }) {
   return (
     <div className="group relative my-6 overflow-hidden rounded-lg border border-black/10 bg-[#0F131A] text-white shadow-sm">
       <div className="flex items-center justify-between border-b border-white/10 bg-black/40 px-4 py-2 font-mono text-xs text-white/60">
-        <span>{language || "code"}</span>
+        <span>
+          {filename ? `${filename}${language ? ` · ${language}` : ""}` : language || "code"}
+        </span>
         <button
           onClick={handleCopy}
           className="flex items-center gap-1 transition-colors hover:text-white focus:outline-none"
@@ -56,16 +63,90 @@ function CodeBlock({ code, language }: { code: string; language?: string }) {
   );
 }
 
+function BlockImage({ url, alt, caption }: { url: string; alt?: string; caption?: string }) {
+  const [failed, setFailed] = useState(false);
+  const resolvedUrl = resolveAssetUrl(url);
+  if (!resolvedUrl || failed) return null;
+
+  return (
+    <figure className="my-8">
+      <div className="overflow-hidden rounded-lg border border-black/10 bg-black/[0.02]">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={resolvedUrl}
+          alt={alt || caption || "Content image"}
+          className="mx-auto max-h-[640px] w-full object-contain"
+          loading="lazy"
+          onError={() => setFailed(true)}
+        />
+      </div>
+      {caption && (
+        <figcaption className="mt-2.5 text-center font-sans text-sm text-black/60 italic">
+          {caption}
+        </figcaption>
+      )}
+    </figure>
+  );
+}
+
+function getBlockData(block: ContentBlock): ContentBlockData {
+  const base: ContentBlockData = block.data && typeof block.data === "object" ? block.data : {};
+
+  return {
+    ...block,
+    ...base,
+    text: base.text ?? block.text,
+    level: base.level ?? block.level,
+    listType:
+      base.listType ??
+      block.listType ??
+      ((base.style ?? block.style) === "ordered" ? "number" : "bullet"),
+    items: Array.isArray(base.items)
+      ? base.items
+      : Array.isArray(block.items)
+        ? block.items
+        : undefined,
+    code: base.code ?? block.code,
+    language: base.language ?? block.language,
+    filename: base.filename ?? block.filename,
+    url: base.url ?? block.url ?? base.src ?? block.src,
+    alt: base.alt ?? block.alt,
+    caption: base.caption ?? block.caption ?? base.author ?? block.author,
+    headers: Array.isArray(base.headers)
+      ? base.headers
+      : Array.isArray(block.headers)
+        ? block.headers
+        : undefined,
+    rows: Array.isArray(base.rows) ? base.rows : Array.isArray(block.rows) ? block.rows : undefined,
+    markdown: base.markdown ?? block.markdown,
+  };
+}
+
+function resolveText(data: ContentBlockData, prefixPattern?: RegExp): string {
+  if (typeof data.text === "string" && data.text.trim()) {
+    return data.text;
+  }
+  if (typeof data.markdown === "string") {
+    const cleaned = prefixPattern ? data.markdown.replace(prefixPattern, "") : data.markdown;
+    if (cleaned.trim()) return cleaned.trim();
+  }
+  return "";
+}
+
 /**
- * Renders an individual structured block
+ * Renders an individual structured block (supports both nested `block.data` and flat block shapes)
  */
 function RenderBlock({ block }: { block: ContentBlock }) {
-  const { type, data } = block;
+  if (!block || typeof block !== "object") return null;
+
+  const { type } = block;
+  const data = getBlockData(block);
 
   switch (type) {
     case "heading": {
       const level = data.level || 2;
-      const text = data.text || "";
+      const text = resolveText(data, /^#{1,6}\s*/);
+      if (!text) return null;
       const baseClass = "font-serif tracking-tight text-black font-semibold";
       switch (level) {
         case 1:
@@ -84,17 +165,22 @@ function RenderBlock({ block }: { block: ContentBlock }) {
       }
     }
 
-    case "paragraph":
+    case "paragraph": {
+      const text = resolveText(data);
+      if (!text) return null;
       return (
         <p className="my-4 font-sans text-base leading-relaxed whitespace-pre-line text-black/85 md:text-lg">
-          {data.text}
+          {text}
         </p>
       );
+    }
 
-    case "quote":
+    case "quote": {
+      const text = resolveText(data, /^>\s*/);
+      if (!text) return null;
       return (
         <blockquote className="my-6 rounded-r border-l-2 border-black/80 bg-black/[0.02] py-2 pr-4 pl-6 font-serif text-lg leading-relaxed text-black/90 italic md:text-xl">
-          <p>{data.text}</p>
+          <p>{text}</p>
           {data.caption && (
             <footer className="mt-2 font-sans text-sm text-black/50 not-italic">
               — {data.caption}
@@ -102,13 +188,18 @@ function RenderBlock({ block }: { block: ContentBlock }) {
           )}
         </blockquote>
       );
+    }
 
-    case "code":
-      return <CodeBlock code={data.code || data.text || ""} language={data.language} />;
+    case "code": {
+      const code = data.code || data.text || "";
+      if (!code) return null;
+      return <CodeBlock code={code} language={data.language} filename={data.filename} />;
+    }
 
     case "list": {
       const isNumbered = data.listType === "number";
-      const items = data.items || [];
+      const items = (data.items || []).filter((it) => typeof it === "string" && it.trim());
+      if (items.length === 0) return null;
       if (isNumbered) {
         return (
           <ol className="my-4 list-decimal space-y-2 pl-6 font-sans text-base leading-relaxed text-black/85 md:text-lg">
@@ -131,26 +222,8 @@ function RenderBlock({ block }: { block: ContentBlock }) {
       return <hr className="my-8 border-t border-black/10" />;
 
     case "image": {
-      const resolvedUrl = resolveAssetUrl(data.url);
-      if (!resolvedUrl) return null;
-      return (
-        <figure className="my-8">
-          <div className="overflow-hidden rounded-lg border border-black/10 bg-black/[0.02]">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={resolvedUrl}
-              alt={data.alt || data.caption || "Content image"}
-              className="mx-auto max-h-[640px] w-full object-contain"
-              loading="lazy"
-            />
-          </div>
-          {data.caption && (
-            <figcaption className="mt-2.5 text-center font-sans text-sm text-black/60 italic">
-              {data.caption}
-            </figcaption>
-          )}
-        </figure>
-      );
+      if (!data.url) return null;
+      return <BlockImage url={data.url} alt={data.alt} caption={data.caption} />;
     }
 
     case "table": {
@@ -160,6 +233,11 @@ function RenderBlock({ block }: { block: ContentBlock }) {
       return (
         <div className="my-6 overflow-x-auto rounded-lg border border-black/15">
           <table className="w-full border-collapse text-left font-sans text-sm">
+            {data.caption && (
+              <caption className="border-b border-black/10 bg-black/[0.02] px-4 py-2 text-left font-mono text-xs text-black/60">
+                {data.caption}
+              </caption>
+            )}
             {headers.length > 0 && (
               <thead className="border-b border-black/15 bg-black/[0.03]">
                 <tr>
@@ -187,11 +265,13 @@ function RenderBlock({ block }: { block: ContentBlock }) {
       );
     }
 
-    default:
-      if (data.text) {
-        return <p className="my-3 font-sans text-base text-black/80">{data.text}</p>;
+    default: {
+      const text = resolveText(data);
+      if (text) {
+        return <p className="my-3 font-sans text-base text-black/80">{text}</p>;
       }
       return null;
+    }
   }
 }
 

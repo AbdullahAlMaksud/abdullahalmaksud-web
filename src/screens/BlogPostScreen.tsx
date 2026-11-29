@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { TopHeader } from "@/components/layout/TopHeader";
 import { Footer } from "@/components/layout/Footer";
@@ -9,6 +10,7 @@ import { ArrowLeft } from "lucide-react";
 import { BlockContentRenderer } from "@/components/content/BlockContentRenderer";
 import { BlogPost } from "@/types/blog";
 import { useSite } from "@/contexts/SiteContext";
+import { resolveAssetUrl } from "@/lib/asset-url";
 
 interface BlogPostScreenProps {
   post: BlogPost;
@@ -16,6 +18,8 @@ interface BlogPostScreenProps {
 
 export const BlogPostScreen = ({ post }: BlogPostScreenProps) => {
   const { site, isLoading, isError, retry } = useSite();
+  const coverUrl = resolveAssetUrl(post.coverImage ?? post.cover);
+  const [coverFailed, setCoverFailed] = useState(false);
 
   if (isError) {
     return <NetworkErrorView onRetry={retry} />;
@@ -61,6 +65,18 @@ export const BlogPostScreen = ({ post }: BlogPostScreenProps) => {
               </p>
             )}
           </header>
+
+          {coverUrl && !coverFailed && (
+            <div className="mt-8 overflow-hidden border border-black/10 bg-neutral-100">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={coverUrl}
+                alt={post.title}
+                onError={() => setCoverFailed(true)}
+                className="max-h-[420px] w-full object-cover"
+              />
+            </div>
+          )}
 
           <div className="pt-8 sm:pt-10">
             <BlockContentRenderer content={post.content} />

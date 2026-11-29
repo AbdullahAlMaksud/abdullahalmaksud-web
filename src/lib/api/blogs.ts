@@ -157,6 +157,8 @@ export function mapApiBlogToBlogPost(blog: ApiBlog): BlogPost {
     title: blog.title,
     category: blog.category || "ENGINEERING",
     excerpt: blog.excerpt,
+    coverImage: blog.coverImage || (blog as unknown as { cover?: string }).cover,
+    cover: (blog as unknown as { cover?: string }).cover,
     date: formattedDate,
     readTime: blog.readTime || blog.readingTime || "5 MIN READ",
     tag: tag.startsWith("0") ? tag : `${tag}`,
