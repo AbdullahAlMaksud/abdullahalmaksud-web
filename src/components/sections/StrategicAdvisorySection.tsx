@@ -35,13 +35,8 @@ export const AboutFlowBlock: React.FC<{
   return (
     <div className="mx-auto max-w-6xl px-5 py-16 sm:px-8 sm:py-24">
       <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
-        {/* Left: Large Display Headline + Learn More */}
+        {/* Left: Large Display Headline + Learn More (nothing above title) */}
         <RevealBlock className="space-y-5 lg:col-span-5">
-          <div className="flex items-center gap-3 font-mono text-[11px] tracking-[0.2em] text-neutral-500 uppercase">
-            <span className="inline-block h-px w-5 bg-neutral-400" />
-            <span>{advisory.category}</span>
-          </div>
-
           <h2 className="font-display text-3xl leading-[1.06] font-bold tracking-tight text-[#111] sm:text-4xl lg:text-[42px]">
             {advisory.headline}
           </h2>
@@ -114,9 +109,6 @@ export const StrategicAdvisorySection: React.FC<StrategicAdvisorySectionProps> =
     <div id="advisory" className="mx-auto max-w-6xl px-5 pt-8 pb-20 sm:px-8 sm:pb-24">
       <RevealBlock className="grid grid-cols-1 items-center gap-8 bg-[#111] p-8 text-white sm:p-12 md:grid-cols-12">
         <div className="space-y-3 md:col-span-7">
-          <div className="font-mono text-[10px] tracking-[0.25em] text-neutral-400 uppercase">
-            {advisory.ctaEyebrow} · {advisory.availability}
-          </div>
           <h2 className="font-display text-3xl font-bold tracking-tight text-white sm:text-4xl">
             {advisory.ctaTitle}
           </h2>

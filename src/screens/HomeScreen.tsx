@@ -3,12 +3,13 @@
 import { useState, useMemo } from "react";
 import { TopHeader } from "@/components/layout/TopHeader";
 import { HeroIdentity } from "@/components/hero/HeroIdentity";
-import { EnterpriseArchitectureSection } from "@/components/sections/EnterpriseArchitectureSection";
 import {
-  LiteratureEssaysSection,
+  BooksSection,
+  BlogsSection,
   type BookCoverItem,
 } from "@/components/sections/LiteratureEssaysSection";
 import { DesignSystemsSection } from "@/components/sections/DesignSystemsSection";
+import { ProjectsInvolvementSection } from "@/components/sections/ProjectsInvolvementSection";
 import {
   AboutFlowBlock,
   StrategicAdvisorySection,
@@ -18,15 +19,22 @@ import { ArticleModal, ModalArticleData } from "@/components/interactive/Article
 import { ContactEmailModal } from "@/components/interactive/ContactEmailModal";
 import { NetworkErrorView } from "@/components/common/NetworkErrorView";
 import { PageSkeleton } from "@/components/common/PageSkeleton";
+import { PORTFOLIO_DATA } from "@/data/portfolio-data";
 import { useSite } from "@/contexts/SiteContext";
 import { useCaseStudiesQuery } from "@/services/case-study";
 import { useBlogsQuery } from "@/services/blog";
 import { useProjectsQuery, type Project } from "@/services/project";
 import { useBookBundleQuery, useBooksQuery } from "@/services/book";
-import type { EnterpriseProject, EssayPublication, DesignSystemModule } from "@/types/portfolio";
+import type { EssayPublication, DesignSystemModule } from "@/types/portfolio";
 
 export const HomeScreen = () => {
-  const { site, isLoading: isSiteLoading, isError: isSiteError, retry: retrySite } = useSite();
+  const {
+    locale,
+    site,
+    isLoading: isSiteLoading,
+    isError: isSiteError,
+    retry: retrySite,
+  } = useSite();
 
   const [selectedArticle, setSelectedArticle] = useState<ModalArticleData | null>(null);
   const [isArticleModalOpen, setIsArticleModalOpen] = useState<boolean>(false);
@@ -39,7 +47,7 @@ export const HomeScreen = () => {
     refetch: refetchCaseStudies,
   } = useCaseStudiesQuery({
     published: true,
-    limit: 3,
+    limit: 4,
     includeContent: true,
   });
 
@@ -61,8 +69,7 @@ export const HomeScreen = () => {
     isError: isProjectsError,
     refetch: refetchProjects,
   } = useProjectsQuery({
-    featured: true,
-    limit: 3,
+    limit: 10,
   });
 
   const {
@@ -79,20 +86,44 @@ export const HomeScreen = () => {
     refetch: refetchBooks,
   } = useBooksQuery();
 
-  const dynamicCaseStudies = useMemo<EnterpriseProject[]>(() => {
+  const caseStudyModules = useMemo<DesignSystemModule[]>(() => {
     const apiList = caseStudiesRes?.data;
-    if (!apiList || apiList.length === 0) return [];
-    return apiList.map((cs, idx) => ({
-      id: cs.slug || cs.id || `case-study-${idx}`,
-      slug: cs.slug,
-      tag: `0${idx + 1} / ${cs.category?.toUpperCase() || "CASE STUDY"}`,
-      title: cs.title,
-      description: cs.excerpt || cs.challenge || "",
-      techStack: cs.stack || [],
-      metrics: cs.results?.map((r) => `${r.metric}: ${r.value}`) || [],
-      fullContent: cs.content || cs.solution || "",
-      content: cs.content,
-    }));
+    if (apiList && apiList.length > 0) {
+      return apiList.map((cs, idx) => ({
+        id: cs.slug || cs.id || `case-study-${idx}`,
+        tag: (cs.category || cs.industry || "CASE STUDY").toUpperCase(),
+        title: cs.title,
+        description: cs.excerpt || cs.challenge || "",
+        type: "article",
+        techStack: cs.stack || [],
+        content: cs.content || cs.solution || "",
+        details: {
+          overview: cs.solution || cs.challenge || "",
+          keyPoints: cs.results?.map((r) => `${r.metric}: ${r.value}`) || [],
+        },
+      }));
+    }
+
+    const staticEnterprise: DesignSystemModule[] =
+      PORTFOLIO_DATA.enterpriseArchitecture.projects.map((p) => ({
+        id: p.id,
+        tag: p.tag.replace(/^\d+\s*\/\s*/, ""),
+        title: p.title,
+        description: p.description,
+        type: "article",
+        techStack: p.techStack,
+        content: p.fullContent,
+        details: {
+          overview: typeof p.fullContent === "string" ? p.fullContent : p.description,
+          keyPoints: p.metrics,
+        },
+      }));
+
+    const editorialStudy = PORTFOLIO_DATA.designSystems.modules.find(
+      (m) => m.id === "editorial-theme"
+    );
+
+    return editorialStudy ? [...staticEnterprise, editorialStudy] : staticEnterprise;
   }, [caseStudiesRes]);
 
   const dynamicBlogs = useMemo<EssayPublication[]>(() => {
@@ -112,44 +143,16 @@ export const HomeScreen = () => {
     }));
   }, [blogsRes]);
 
-  const dynamicProjects = useMemo<DesignSystemModule[]>(() => {
+  const projectList = useMemo<Project[]>(() => {
     const rawList = projectsRes?.data;
-    const apiList = Array.isArray(rawList)
-      ? rawList
-      : Array.isArray((rawList as unknown as { items?: Project[] })?.items)
-        ? (rawList as unknown as { items: Project[] }).items
-        : [];
-
-    if (!apiList || apiList.length === 0) return [];
-
-    return (apiList as Project[]).map((proj: Project, idx: number) => ({
-      id: proj.slug || proj.id || `project-${idx}`,
-      tag: proj.category?.toUpperCase() || (proj.status ? proj.status.toUpperCase() : "PROJECT"),
-      title: proj.title,
-      description: proj.description || proj.longDescription || "",
-      type: "article",
-      isInteractive: false,
-      details: {
-        overview:
-          typeof proj.fullContent === "string"
-            ? proj.fullContent
-            : proj.longDescription || proj.description || "",
-        keyPoints: [
-          ...(proj.stack || proj.tags || []),
-          ...(proj.coreFeatures?.map(
-            (f: { text: string; desc: string }) => `${f.text}: ${f.desc}`
-          ) || []),
-          proj.liveLink ? `Live: ${proj.liveLink}` : "",
-          proj.github ? `GitHub: ${proj.github}` : "",
-        ].filter(Boolean),
-      },
-    }));
+    if (Array.isArray(rawList)) return rawList;
+    const nested = (rawList as unknown as { items?: Project[] })?.items;
+    return Array.isArray(nested) ? nested : [];
   }, [projectsRes]);
 
   const dynamicBooks = useMemo<BookCoverItem[]>(() => {
     const map = new Map<string, BookCoverItem>();
 
-    // Only include authored standalone books from /api/v1/books/all
     const standaloneList = booksRes?.data || [];
     for (const b of standaloneList) {
       if (!b.slug && !b.title) continue;
@@ -177,7 +180,6 @@ export const HomeScreen = () => {
       });
     }
 
-    // Fallback to featured book from bundle only when /books/all returned nothing
     const bundle = bookBundleRes?.data;
     if (bundle?.book && map.size === 0) {
       const b = bundle.book;
@@ -241,12 +243,16 @@ export const HomeScreen = () => {
     setSelectedArticle(null);
   };
 
+  const caseStudyTitle =
+    locale === "bn" ? "কেস স্টাডি ও টেকনিক্যাল রাইটিং" : "Case Study & Technical Writing";
+  const booksTitle = locale === "bn" ? "প্রকাশিত বই" : "Books";
+  const blogsTitle = locale === "bn" ? "ব্লগ ও প্রবন্ধ" : "Blog & Essays";
+
   return (
     <div className="min-h-screen w-full bg-[#F7F7F5] text-[#111]">
       <TopHeader />
 
       <main>
-        {/* Seamless Hero + Anchored 3-Column Dark Discipline Bar */}
         <HeroIdentity
           name={site.identity.name}
           firstNameLine={site.identity.firstNameLine}
@@ -261,42 +267,41 @@ export const HomeScreen = () => {
           disciplines={site.advisory.pillars}
         />
 
-        {/* Flow Block A: About / Philosophy + Animated Monochrome Mosaic */}
         <AboutFlowBlock advisory={site.advisory} learnMoreLabel={site.nav.about} />
 
-        {/* Flow Block B: Zigzag Asymmetric Case Studies */}
-        <EnterpriseArchitectureSection
-          category={site.sections.caseStudiesCategory}
-          title={site.sections.caseStudiesTitle}
-          statement={site.advisory.statement}
-          ctaLabel={site.sections.viewAllWritings}
-          modalCategoryLabel={site.sections.caseStudyModalLabel}
-          projects={dynamicCaseStudies}
-          onSelectProject={handleOpenArticle}
-        />
-
-        {/* Flow Block C: Staggered Split-Card Engineering Projects */}
+        {/* Case Study & Technical Writing */}
         <DesignSystemsSection
-          category={site.sections.projectsCategory}
-          title={site.sections.projectsTitle}
-          modalCategoryLabel={site.sections.projectModalLabel}
-          modules={dynamicProjects}
+          id="work"
+          title={caseStudyTitle}
+          modalCategoryLabel={site.sections.caseStudyModalLabel}
+          modules={caseStudyModules}
           onSelectModule={handleOpenArticle}
         />
 
-        {/* Flow Block D: Single Featured Book Card with Details & Dedicated-Route Blog Cards */}
-        <LiteratureEssaysSection
-          category={site.sections.writingsCategory}
-          title={site.sections.writingsTitle}
-          modalCategoryLabel={site.sections.writingModalLabel}
+        {/* Projects */}
+        <ProjectsInvolvementSection
+          id="design"
+          locale={locale}
+          title={site.sections.projectsTitle}
+          projects={projectList}
+        />
+
+        {/* Separate Books Section */}
+        <BooksSection
+          title={booksTitle}
           bookLabel={site.sections.bookLabel}
           readBookDetailsLabel={site.sections.viewBookDetails}
-          viewAllWritingsLabel={site.sections.viewAllWritings}
           books={dynamicBooks}
+        />
+
+        {/* Separate Blog Section */}
+        <BlogsSection
+          title={blogsTitle}
+          readArticleLabel={site.sections.writingModalLabel}
+          viewAllWritingsLabel={site.sections.viewAllWritings}
           items={dynamicBlogs}
         />
 
-        {/* Flow Block E: Quiet Dialogue CTA */}
         <StrategicAdvisorySection
           advisory={site.advisory}
           email={site.contact.email}

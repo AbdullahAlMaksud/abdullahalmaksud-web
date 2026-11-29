@@ -17,7 +17,16 @@ const robots = (): MetadataRoute.Robots => {
     "DuckAssistBot",
   ].map((userAgent) => ({
     userAgent,
-    allow: ["/", "/about", "/blog", "/books", "/contact", "/llms.txt", "/llms-full.txt"],
+    allow: [
+      "/",
+      "/about",
+      "/blog",
+      "/books",
+      "/projects",
+      "/contact",
+      "/llms.txt",
+      "/llms-full.txt",
+    ],
     disallow: ["/api/"],
   }));
 

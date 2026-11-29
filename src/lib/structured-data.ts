@@ -7,6 +7,7 @@ import {
   buildAbsoluteUrl,
 } from "@/lib/seo";
 import { resolveAssetUrl } from "@/lib/asset-url";
+import type { ApiProject } from "@/lib/api/projects";
 import type { BlogPost } from "@/types/blog";
 import type { BookPublication } from "@/types/book";
 
@@ -154,6 +155,27 @@ export const buildBookSchema = (book: BookPublication) => {
           },
         }
       : {}),
+  };
+};
+
+export const buildProjectSchema = (project: ApiProject) => {
+  const url = buildAbsoluteUrl(`/projects/${project.slug}`);
+  return {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "@id": `${url}#project`,
+    name: project.title,
+    description: project.description || project.longDescription,
+    url,
+    applicationCategory: "WebApplication",
+    operatingSystem: "Web",
+    author: {
+      "@type": "Person",
+      "@id": `${SITE_URL}/#person`,
+      name: AUTHOR_NAME,
+      url: SITE_URL,
+    },
+    ...(project.stack?.length ? { keywords: project.stack.join(", ") } : {}),
   };
 };
 

@@ -37,6 +37,8 @@ export interface DesignSystemModule {
   description: string;
   isInteractive?: boolean;
   type: "interactive" | "article" | "standard";
+  techStack?: string[];
+  content?: ContentPayload;
   details?: {
     overview?: string;
     keyPoints?: string[];

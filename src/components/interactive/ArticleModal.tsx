@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { ArrowUpRight, Code2 } from "lucide-react";
 import { BlockContentRenderer } from "@/components/content/BlockContentRenderer";
 import type { ContentPayload } from "@/types/block";
 import {
@@ -23,6 +24,8 @@ export interface ModalArticleData {
   metrics?: string[];
   date?: string;
   readTime?: string;
+  liveUrl?: string;
+  githubUrl?: string;
 }
 
 interface ArticleModalProps {
@@ -94,6 +97,34 @@ export const ArticleModal: React.FC<ArticleModalProps> = ({ article, isOpen, onC
                   </li>
                 ))}
               </ul>
+            </div>
+          )}
+
+          {/* External Project Links if present */}
+          {(article.liveUrl || article.githubUrl) && (
+            <div className="flex flex-wrap items-center gap-3">
+              {article.liveUrl && (
+                <a
+                  href={article.liveUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 bg-[#111] px-3.5 py-2 font-mono text-[11px] font-medium tracking-wider text-white uppercase transition-colors hover:bg-neutral-800"
+                >
+                  <span>Live Preview</span>
+                  <ArrowUpRight className="h-3.5 w-3.5" />
+                </a>
+              )}
+              {article.githubUrl && (
+                <a
+                  href={article.githubUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 border border-neutral-300 px-3.5 py-2 font-mono text-[11px] font-medium tracking-wider text-[#111] uppercase transition-colors hover:border-[#111]"
+                >
+                  <Code2 className="h-3.5 w-3.5" />
+                  <span>Source Code</span>
+                </a>
+              )}
             </div>
           )}
 

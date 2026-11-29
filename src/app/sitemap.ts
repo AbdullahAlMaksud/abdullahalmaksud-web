@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { buildAbsoluteUrl } from "@/lib/seo";
-import { getSeoBlogs, getSeoBooks } from "@/lib/seo-data";
+import { getSeoBlogs, getSeoBooks, getSeoProjects } from "@/lib/seo-data";
 
 export const revalidate = 3600;
 
@@ -40,7 +40,11 @@ const sitemap = async (): Promise<MetadataRoute.Sitemap> => {
     },
   ];
 
-  const [blogs, books] = await Promise.all([getSeoBlogs(false), getSeoBooks()]);
+  const [blogs, books, projects] = await Promise.all([
+    getSeoBlogs(false),
+    getSeoBooks(),
+    getSeoProjects(),
+  ]);
 
   const blogRoutes: MetadataRoute.Sitemap = blogs.map(({ post, updatedAt }) => ({
     url: buildAbsoluteUrl(`/blog/${post.slug}`),
@@ -56,7 +60,14 @@ const sitemap = async (): Promise<MetadataRoute.Sitemap> => {
     priority: 0.85,
   }));
 
-  return [...staticRoutes, ...bookRoutes, ...blogRoutes];
+  const projectRoutes: MetadataRoute.Sitemap = projects.map((project) => ({
+    url: buildAbsoluteUrl(`/projects/${project.slug}`),
+    lastModified: project.updatedAt ? new Date(project.updatedAt) : now,
+    changeFrequency: "monthly",
+    priority: 0.8,
+  }));
+
+  return [...staticRoutes, ...bookRoutes, ...projectRoutes, ...blogRoutes];
 };
 
 export default sitemap;

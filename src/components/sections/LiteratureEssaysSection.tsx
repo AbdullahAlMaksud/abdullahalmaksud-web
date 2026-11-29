@@ -21,17 +21,6 @@ export interface BookCoverItem {
   category?: string;
 }
 
-interface LiteratureEssaysSectionProps {
-  category: string;
-  title: string;
-  modalCategoryLabel?: string;
-  bookLabel?: string;
-  readBookDetailsLabel?: string;
-  viewAllWritingsLabel?: string;
-  books?: BookCoverItem[];
-  items: EssayPublication[];
-}
-
 const FeaturedBookDetailCard: React.FC<{
   book: BookCoverItem;
   bookLabel: string;
@@ -53,7 +42,6 @@ const FeaturedBookDetailCard: React.FC<{
         href={`/books/${encodeURIComponent(book.slug)}`}
         className="group flex flex-col overflow-hidden bg-white shadow-[0_8px_32px_rgba(0,0,0,0.05)] transition-shadow duration-300 hover:shadow-[0_16px_44px_rgba(0,0,0,0.09)] sm:flex-row sm:items-stretch"
       >
-        {/* Left: Flush Book Cover fitted inside Card */}
         <div className="relative aspect-[2/3] w-full shrink-0 overflow-hidden bg-[#141414] sm:w-[220px] md:w-[240px]">
           {!failed && imgSrc ? (
             <Image
@@ -83,7 +71,6 @@ const FeaturedBookDetailCard: React.FC<{
           )}
         </div>
 
-        {/* Right: Book Details */}
         <div className="flex flex-1 flex-col justify-between space-y-6 p-6 sm:p-8">
           <div className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] tracking-[0.18em] text-neutral-400 uppercase">
@@ -116,102 +103,114 @@ const FeaturedBookDetailCard: React.FC<{
   );
 };
 
-export const LiteratureEssaysSection: React.FC<LiteratureEssaysSectionProps> = ({
-  category,
+interface BooksSectionProps {
+  title: string;
+  bookLabel?: string;
+  readBookDetailsLabel?: string;
+  books: BookCoverItem[];
+}
+
+export const BooksSection: React.FC<BooksSectionProps> = ({
   title,
-  modalCategoryLabel = "Read Article",
   bookLabel = "Published Book",
   readBookDetailsLabel = "Read Book Details",
-  viewAllWritingsLabel = "Visit Blog",
-  books = [],
-  items,
+  books,
 }) => {
-  if (items.length === 0 && books.length === 0) return null;
-
-  const featuredBook = books[0];
+  if (books.length === 0) return null;
 
   return (
-    <div id="books" className="mx-auto max-w-6xl px-5 py-16 sm:px-8 sm:py-24">
-      {/* Row 1: Left Title + Right Single Detailed Book Card */}
+    <section id="books" className="mx-auto max-w-6xl px-5 py-16 sm:px-8 sm:py-24">
       <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12">
-        <RevealBlock className="space-y-4 lg:col-span-4">
-          <div className="flex items-center gap-3 font-mono text-[11px] tracking-[0.2em] text-neutral-500 uppercase">
-            <span className="inline-block h-px w-5 bg-neutral-400" />
-            <span>{category}</span>
-          </div>
-
-          <h2 className="font-display text-3xl font-bold tracking-tight text-[#111] sm:text-4xl">
+        <RevealBlock className="space-y-3 lg:col-span-4">
+          <h2 className="font-display text-3xl font-bold tracking-tight text-[#111] sm:text-4xl lg:text-5xl">
             {title}
           </h2>
-
-          <div className="pt-1">
-            <Link
-              href="/blog"
-              className="group inline-flex items-center gap-1.5 font-mono text-xs font-semibold tracking-wider text-[#111] uppercase"
-            >
-              <span>{viewAllWritingsLabel}</span>
-              <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
-            </Link>
-          </div>
+          <div className="hidden h-px w-12 bg-neutral-300 lg:block" />
         </RevealBlock>
 
-        {/* Right: Single Featured Book with Details */}
-        <div className="lg:col-span-8">
-          {featuredBook && (
-            <ParallaxBox offset={10}>
+        <div className="space-y-6 lg:col-span-8">
+          {books.map((book) => (
+            <ParallaxBox key={book.id} offset={10}>
               <FeaturedBookDetailCard
-                book={featuredBook}
+                book={book}
                 bookLabel={bookLabel}
                 ctaLabel={readBookDetailsLabel}
               />
             </ParallaxBox>
-          )}
+          ))}
         </div>
       </div>
+    </section>
+  );
+};
 
-      {/* Row 2: Staggered Blog Cards linking to dedicated /blog/[slug] reader route */}
-      {items.length > 0 && (
-        <div className="mt-14 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
-          {items.map((item, idx) => {
-            const offsetClass = idx % 2 === 1 ? "md:mt-8" : "";
-            const blogHref = item.slug ? `/blog/${encodeURIComponent(item.slug)}` : "/blog";
+interface BlogsSectionProps {
+  title: string;
+  readArticleLabel?: string;
+  viewAllWritingsLabel?: string;
+  items: EssayPublication[];
+}
 
-            return (
-              <RevealBlock key={item.id} delay={idx * 0.08} className={offsetClass}>
-                <motion.div
-                  whileHover={{ y: -5 }}
-                  transition={{ duration: 0.25 }}
-                  className="h-full"
+export const BlogsSection: React.FC<BlogsSectionProps> = ({
+  title,
+  readArticleLabel = "Read Article",
+  viewAllWritingsLabel = "Visit Blog",
+  items,
+}) => {
+  if (items.length === 0) return null;
+
+  return (
+    <section id="blog" className="mx-auto max-w-6xl px-5 py-16 sm:px-8 sm:py-24">
+      <RevealBlock className="mb-12 flex flex-wrap items-end justify-between gap-4">
+        <h2 className="font-display text-3xl font-bold tracking-tight text-[#111] sm:text-4xl lg:text-5xl">
+          {title}
+        </h2>
+
+        <Link
+          href="/blog"
+          className="group inline-flex items-center gap-1.5 font-mono text-xs font-semibold tracking-wider text-[#111] uppercase"
+        >
+          <span>{viewAllWritingsLabel}</span>
+          <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
+        </Link>
+      </RevealBlock>
+
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
+        {items.map((item, idx) => {
+          const offsetClass = idx % 2 === 1 ? "md:mt-8" : "";
+          const blogHref = item.slug ? `/blog/${encodeURIComponent(item.slug)}` : "/blog";
+
+          return (
+            <RevealBlock key={item.id} delay={idx * 0.08} className={offsetClass}>
+              <motion.div whileHover={{ y: -5 }} transition={{ duration: 0.25 }} className="h-full">
+                <Link
+                  href={blogHref}
+                  className="group flex h-full w-full flex-col justify-between space-y-5 bg-white p-6 text-left shadow-[0_4px_18px_rgba(0,0,0,0.03)] transition-shadow hover:shadow-[0_12px_28px_rgba(0,0,0,0.06)]"
                 >
-                  <Link
-                    href={blogHref}
-                    className="group flex h-full w-full flex-col justify-between space-y-5 bg-white p-6 text-left shadow-[0_4px_18px_rgba(0,0,0,0.03)] transition-shadow hover:shadow-[0_12px_28px_rgba(0,0,0,0.06)]"
-                  >
-                    <div className="flex w-full items-center justify-between font-mono text-[10px] tracking-widest text-neutral-400 uppercase">
-                      <span>{item.tag}</span>
-                      <span>{item.readTime}</span>
-                    </div>
+                  <div className="flex w-full items-center justify-between font-mono text-[10px] tracking-widest text-neutral-400 uppercase">
+                    <span>{item.tag}</span>
+                    <span>{item.readTime}</span>
+                  </div>
 
-                    <div className="space-y-2">
-                      <h3 className="font-display text-xl leading-snug font-bold text-[#111] transition-colors group-hover:text-neutral-600">
-                        {item.title}
-                      </h3>
-                      <p className="font-editorial-body line-clamp-3 text-xs leading-relaxed text-neutral-600 sm:text-sm">
-                        {item.description}
-                      </p>
-                    </div>
+                  <div className="space-y-2">
+                    <h3 className="font-display text-xl leading-snug font-bold text-[#111] transition-colors group-hover:text-neutral-600">
+                      {item.title}
+                    </h3>
+                    <p className="font-editorial-body line-clamp-3 text-xs leading-relaxed text-neutral-600 sm:text-sm">
+                      {item.description}
+                    </p>
+                  </div>
 
-                    <div className="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold tracking-wider text-[#111] uppercase">
-                      <span>{modalCategoryLabel}</span>
-                      <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-1" />
-                    </div>
-                  </Link>
-                </motion.div>
-              </RevealBlock>
-            );
-          })}
-        </div>
-      )}
-    </div>
+                  <div className="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold tracking-wider text-[#111] uppercase">
+                    <span>{readArticleLabel}</span>
+                    <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-1" />
+                  </div>
+                </Link>
+              </motion.div>
+            </RevealBlock>
+          );
+        })}
+      </div>
+    </section>
   );
 };

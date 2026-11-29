@@ -74,7 +74,7 @@ export const getSeoBookBySlug = async (slug: string): Promise<BookPublication | 
 
 export const getSeoCaseStudies = async (): Promise<ApiCaseStudy[]> => {
   const res = await fetchJsonWithTimeout<{ data?: ApiCaseStudy[] }>(
-    "/api/case-studies?published=true&limit=20&includeContent=true"
+    "/api/v1/case-studies?published=true&limit=20&includeContent=true"
   );
   if (res?.data && res.data.length > 0) {
     return res.data;
@@ -103,7 +103,7 @@ export const getSeoCaseStudies = async (): Promise<ApiCaseStudy[]> => {
 };
 
 export const getSeoProjects = async (): Promise<ApiProject[]> => {
-  const res = await fetchJsonWithTimeout<{ data?: ApiProject[] }>("/api/projects?limit=20");
+  const res = await fetchJsonWithTimeout<{ data?: ApiProject[] }>("/api/v1/projects?limit=20");
   if (res?.data && res.data.length > 0) {
     return res.data;
   }
@@ -122,6 +122,13 @@ export const getSeoProjects = async (): Promise<ApiProject[]> => {
     createdAt: "",
     updatedAt: "",
   }));
+};
+
+export const getSeoProjectBySlug = async (slug: string): Promise<ApiProject | null> => {
+  const res = await fetchJsonWithTimeout<{ data?: ApiProject }>(
+    `/api/v1/projects/${encodeURIComponent(slug)}`
+  );
+  return res?.data || null;
 };
 
 const extractBlocksText = (blocks: ContentBlock[]): string =>

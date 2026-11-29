@@ -8,7 +8,7 @@ import type { DesignSystemModule } from "@/types/portfolio";
 import type { ModalArticleData } from "@/components/interactive/ArticleModal";
 
 interface DesignSystemsSectionProps {
-  category: string;
+  id?: string;
   title: string;
   modalCategoryLabel?: string;
   modules: DesignSystemModule[];
@@ -16,25 +16,20 @@ interface DesignSystemsSectionProps {
 }
 
 export const DesignSystemsSection: React.FC<DesignSystemsSectionProps> = ({
-  category,
+  id = "work",
   title,
-  modalCategoryLabel = "Engineering Project",
+  modalCategoryLabel = "Case Study",
   modules,
   onSelectModule,
 }) => {
   if (modules.length === 0) return null;
 
   return (
-    <div id="design" className="mx-auto max-w-6xl px-5 py-16 sm:px-8 sm:py-24">
+    <section id={id} className="mx-auto max-w-6xl px-5 py-16 sm:px-8 sm:py-24">
       <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-12">
-        {/* Right Sticky Title Column (Zigzag balance against surrounding left-titled blocks) */}
+        {/* Right Sticky Title Column */}
         <div className="lg:sticky lg:top-24 lg:order-2 lg:col-span-4">
           <RevealBlock className="space-y-3 lg:text-right">
-            <div className="flex items-center gap-3 font-mono text-[11px] tracking-[0.2em] text-neutral-500 uppercase lg:justify-end">
-              <span className="inline-block h-px w-5 bg-neutral-400" />
-              <span>{category}</span>
-            </div>
-
             <h2 className="font-display text-3xl leading-[1.05] font-bold tracking-tight text-[#111] sm:text-4xl lg:text-5xl">
               {title}
             </h2>
@@ -60,7 +55,8 @@ export const DesignSystemsSection: React.FC<DesignSystemsSectionProps> = ({
                       title: item.title,
                       category: modalCategoryLabel,
                       description: item.description,
-                      fullContent: item.details?.overview,
+                      fullContent: item.content ?? item.details?.overview,
+                      techStack: item.techStack,
                       metrics: item.details?.keyPoints,
                     })
                   }
@@ -85,13 +81,25 @@ export const DesignSystemsSection: React.FC<DesignSystemsSectionProps> = ({
 
                   {/* Right Details */}
                   <div className="col-span-8 flex items-center justify-between gap-4 p-5 sm:col-span-9 sm:p-6">
-                    <div className="space-y-1.5">
+                    <div className="space-y-2">
                       <h3 className="font-sans text-lg font-bold tracking-tight text-[#111]">
                         {item.title}
                       </h3>
                       <p className="font-editorial-body line-clamp-2 text-sm leading-relaxed text-neutral-600">
                         {item.description}
                       </p>
+                      {item.techStack && item.techStack.length > 0 && (
+                        <div className="flex flex-wrap gap-1.5 pt-0.5">
+                          {item.techStack.slice(0, 4).map((tech) => (
+                            <span
+                              key={tech}
+                              className="border border-neutral-200 bg-neutral-50 px-2 py-0.5 font-mono text-[10px] text-neutral-600"
+                            >
+                              {tech}
+                            </span>
+                          ))}
+                        </div>
+                      )}
                     </div>
 
                     <ArrowRight className="h-4 w-4 shrink-0 text-neutral-400 transition-transform group-hover:translate-x-1 group-hover:text-[#111]" />
@@ -102,6 +110,6 @@ export const DesignSystemsSection: React.FC<DesignSystemsSectionProps> = ({
           })}
         </ParallaxBox>
       </div>
-    </div>
+    </section>
   );
 };
