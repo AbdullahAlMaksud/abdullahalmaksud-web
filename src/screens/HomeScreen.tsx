@@ -3,8 +3,9 @@
 import { useState, useMemo } from "react";
 import { TopHeader } from "@/components/layout/TopHeader";
 import { HeroIdentity } from "@/components/hero/HeroIdentity";
+import { DisciplineBarSection } from "@/components/sections/DisciplineBarSection";
 import {
-  BooksSection,
+  BookBannerAd,
   BlogsSection,
   type BookCoverItem,
 } from "@/components/sections/LiteratureEssaysSection";
@@ -58,8 +59,7 @@ export const HomeScreen = () => {
     refetch: refetchBlogs,
   } = useBlogsQuery({
     published: true,
-    featured: true,
-    limit: 4,
+    limit: 5,
     includeContent: true,
   });
 
@@ -135,6 +135,7 @@ export const HomeScreen = () => {
       tag: (blog.type || blog.category || "ESSAY").toUpperCase(),
       title: blog.title,
       description: blog.excerpt || "",
+      coverImage: blog.coverImage,
       fullContent: blog.content || "",
       content: blog.content,
       date: blog.date || (blog as unknown as { publishedAt?: string }).publishedAt || "",
@@ -245,8 +246,12 @@ export const HomeScreen = () => {
 
   const caseStudyTitle =
     locale === "bn" ? "কেস স্টাডি ও টেকনিক্যাল রাইটিং" : "Case Study & Technical Writing";
-  const booksTitle = locale === "bn" ? "প্রকাশিত বই" : "Books";
-  const blogsTitle = locale === "bn" ? "ব্লগ ও প্রবন্ধ" : "Blog & Essays";
+  const blogsTitle = locale === "bn" ? "ব্লগ" : "Blog";
+  const blogSubtitle =
+    locale === "bn"
+      ? "সফটওয়্যার আর্কিটেকচার, ডিজাইন এবং লেখালেখি নিয়ে আমার নির্বাচিত প্রবন্ধ ও নোট।"
+      : "Long-form essays, engineering notes, and reflections on software, design, and craft.";
+  const viewAllLabel = locale === "bn" ? "সব দেখুন" : "View All";
 
   return (
     <div className="min-h-screen w-full bg-[#F7F7F5] text-[#111]">
@@ -258,48 +263,50 @@ export const HomeScreen = () => {
           firstNameLine={site.identity.firstNameLine}
           lastNameLine={site.identity.lastNameLine}
           role={site.identity.role}
-          subRole={site.identity.subRole}
           tagline={site.identity.tagline}
           portraitUrl={site.identity.portraitUrl || "/images/portrait.png"}
           primaryCtaLabel={site.advisory.primaryCta}
           cvUrl={site.meta.cvUrl || "/CV-of-Abdullah-Al-Maksud.pdf"}
           cvLabel={site.nav.downloadCv}
-          disciplines={site.advisory.pillars}
+          heroSlides={site.identity.heroSlides}
+          heroTransitionSeconds={site.identity.heroTransitionSeconds}
         />
 
-        <AboutFlowBlock advisory={site.advisory} learnMoreLabel={site.nav.about} />
+        {/* Distinct Editorial Journal Blog Section */}
+
+        <DisciplineBarSection disciplines={site.advisory.pillars} />
+
+        <BlogsSection
+          title={blogsTitle}
+          subtitle={blogSubtitle}
+          readArticleLabel={site.sections.writingModalLabel}
+          viewAllWritingsLabel={viewAllLabel}
+          items={dynamicBlogs}
+        />
 
         {/* Case Study & Technical Writing */}
         <DesignSystemsSection
           id="work"
           title={caseStudyTitle}
+          viewAllHref="/case-studies"
+          viewAllLabel={viewAllLabel}
           modalCategoryLabel={site.sections.caseStudyModalLabel}
           modules={caseStudyModules}
           onSelectModule={handleOpenArticle}
         />
+
+        {/* Full-width 300px Minimal Book Banner Ad */}
+        <BookBannerAd book={dynamicBooks[0]} ctaLabel={site.sections.viewBookDetails} />
+        <AboutFlowBlock advisory={site.advisory} learnMoreLabel={site.nav.about} />
 
         {/* Projects */}
         <ProjectsInvolvementSection
           id="design"
           locale={locale}
           title={site.sections.projectsTitle}
+          viewAllHref="/projects"
+          viewAllLabel={viewAllLabel}
           projects={projectList}
-        />
-
-        {/* Separate Books Section */}
-        <BooksSection
-          title={booksTitle}
-          bookLabel={site.sections.bookLabel}
-          readBookDetailsLabel={site.sections.viewBookDetails}
-          books={dynamicBooks}
-        />
-
-        {/* Separate Blog Section */}
-        <BlogsSection
-          title={blogsTitle}
-          readArticleLabel={site.sections.writingModalLabel}
-          viewAllWritingsLabel={site.sections.viewAllWritings}
-          items={dynamicBlogs}
         />
 
         <StrategicAdvisorySection

@@ -27,6 +27,18 @@ const sitemap = async (): Promise<MetadataRoute.Sitemap> => {
       priority: 0.9,
     },
     {
+      url: buildAbsoluteUrl("/projects"),
+      lastModified: now,
+      changeFrequency: "weekly",
+      priority: 0.85,
+    },
+    {
+      url: buildAbsoluteUrl("/case-studies"),
+      lastModified: now,
+      changeFrequency: "monthly",
+      priority: 0.85,
+    },
+    {
       url: buildAbsoluteUrl("/contact"),
       lastModified: now,
       changeFrequency: "monthly",

@@ -23,6 +23,7 @@ const robots = (): MetadataRoute.Robots => {
       "/blog",
       "/books",
       "/projects",
+      "/case-studies",
       "/contact",
       "/llms.txt",
       "/llms-full.txt",

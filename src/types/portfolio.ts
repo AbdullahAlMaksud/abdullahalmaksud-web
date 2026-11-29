@@ -22,6 +22,7 @@ export interface EssayPublication {
   tag: string; // "ESSAY" | "PUBLICATION"
   title: string;
   description: string;
+  coverImage?: string;
   fullContent?: ContentPayload;
   content?: ContentPayload;
   date?: string;
