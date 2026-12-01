@@ -275,15 +275,15 @@ export const HomeScreen = () => {
         {/* Distinct Editorial Journal Blog Section */}
 
         <DisciplineBarSection disciplines={site.advisory.pillars} />
-
-        <BlogsSection
-          title={blogsTitle}
-          subtitle={blogSubtitle}
-          readArticleLabel={site.sections.writingModalLabel}
-          viewAllWritingsLabel={viewAllLabel}
-          items={dynamicBlogs}
+        {/* Projects */}
+        <ProjectsInvolvementSection
+          id="design"
+          locale={locale}
+          title={site.sections.projectsTitle}
+          viewAllHref="/projects"
+          viewAllLabel={viewAllLabel}
+          projects={projectList}
         />
-
         {/* Case Study & Technical Writing */}
         <DesignSystemsSection
           id="work"
@@ -294,20 +294,17 @@ export const HomeScreen = () => {
           modules={caseStudyModules}
           onSelectModule={handleOpenArticle}
         />
+        <AboutFlowBlock advisory={site.advisory} learnMoreLabel={site.nav.about} />
+        <BlogsSection
+          title={blogsTitle}
+          subtitle={blogSubtitle}
+          readArticleLabel={site.sections.writingModalLabel}
+          viewAllWritingsLabel={viewAllLabel}
+          items={dynamicBlogs}
+        />
 
         {/* Full-width 300px Minimal Book Banner Ad */}
-        <BookBannerAd book={dynamicBooks[0]} ctaLabel={site.sections.viewBookDetails} />
-        <AboutFlowBlock advisory={site.advisory} learnMoreLabel={site.nav.about} />
-
-        {/* Projects */}
-        <ProjectsInvolvementSection
-          id="design"
-          locale={locale}
-          title={site.sections.projectsTitle}
-          viewAllHref="/projects"
-          viewAllLabel={viewAllLabel}
-          projects={projectList}
-        />
+        {/* <BookBannerAd book={dynamicBooks[0]} ctaLabel={site.sections.viewBookDetails} /> */}
 
         <StrategicAdvisorySection
           advisory={site.advisory}

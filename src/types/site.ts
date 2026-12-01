@@ -184,6 +184,41 @@ export interface AboutPrinciple {
   description: string;
 }
 
+export interface AboutExperienceItem {
+  id?: string;
+  year?: string;
+  period?: string;
+  role: string;
+  company: string;
+  location?: string;
+  type?: string;
+  current?: boolean;
+  description?: string;
+  desc?: string;
+  highlights?: string[];
+  technologies?: string[];
+}
+
+export interface AboutEducationItem {
+  id?: string;
+  year?: string;
+  period?: string;
+  degree: string;
+  institution: string;
+  location?: string;
+  status?: string;
+  description?: string;
+  highlights?: string[];
+  courses?: string[];
+}
+
+export interface AboutSkillCategory {
+  title?: string;
+  category?: string;
+  icon?: string;
+  skills: string[];
+}
+
 export interface AboutData {
   locale?: SupportedLocale;
   header: {
@@ -193,10 +228,18 @@ export interface AboutData {
     headline: string;
     intro: string;
     bioSecondary?: string;
+    subIntro?: string;
     signature?: string;
+    location?: string;
     experienceYears?: string;
+    focusAreas?: string;
+    learningMindset?: string;
     cvUrl?: string;
+    email?: string;
   };
   pillars: AboutPillar[];
   principles?: AboutPrinciple[];
+  experience?: AboutExperienceItem[];
+  education?: AboutEducationItem[];
+  skillsCategories?: AboutSkillCategory[];
 }

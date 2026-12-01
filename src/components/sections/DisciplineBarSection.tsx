@@ -29,13 +29,13 @@ export const DisciplineBarSection: React.FC<DisciplineBarSectionProps> = ({ disc
               transition={{ duration: 0.5, delay: idx * 0.08 }}
               className="flex flex-col items-center justify-center space-y-1.5 py-7 text-center"
             >
-              <Icon className="mb-1 h-5 w-5 text-neutral-300" strokeWidth={1.5} />
-              <div className="font-sans text-sm font-semibold tracking-wide text-white">
+              <Icon className="mb-3 h-8 w-8 text-neutral-300" strokeWidth={1.5} />
+              <div className="text-md font-sans font-light tracking-wide text-white">
                 {item.title}
               </div>
-              <div className="line-clamp-1 max-w-[240px] font-mono text-[10px] tracking-wider text-neutral-400">
+              {/* <div className="line-clamp-1 max-w-[240px] font-mono text-[10px] tracking-wider text-neutral-400">
                 {item.description}
-              </div>
+              </div> */}
             </motion.div>
           );
         })}
