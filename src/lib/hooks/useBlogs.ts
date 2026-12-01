@@ -1,4 +1,5 @@
 "use client";
+import { useSite } from "@/contexts/SiteContext";
 
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -16,16 +17,18 @@ import { BlogPost } from "@/types/blog";
  * Throws on network/server failure so callers can render the Error Page.
  */
 export function useBlogs(params: BlogQueryParams = {}) {
+  const { locale, localeReady } = useSite();
   return useQuery({
-    queryKey: ["blogs", params],
+    queryKey: ["blogs", locale, params],
     queryFn: async () => {
-      const response = await fetchBlogs(params);
+      const response = await fetchBlogs({ ...params, locale });
       return response.data || ([] as ApiBlog[]);
     },
     select: (apiBlogs): BlogPost[] => {
       return apiBlogs.map(mapApiBlogToBlogPost);
     },
     retry: 1,
+    enabled: localeReady,
   });
 }
 
@@ -33,10 +36,10 @@ export function useBlogs(params: BlogQueryParams = {}) {
  * Hook to fetch a single blog post by slug
  */
 export function useBlog(slug: string) {
+  const { locale, localeReady } = useSite();
   return useQuery({
-    queryKey: ["blog", slug],
-    queryFn: () => fetchBlogBySlug(slug),
-    enabled: Boolean(slug),
+    queryKey: ["blog", slug, locale],
+    queryFn: () => fetchBlogBySlug(slug, locale),
     retry: 1,
   });
 }
@@ -45,8 +48,10 @@ export function useBlog(slug: string) {
  * Hook to fetch blog categories
  */
 export function useBlogCategories() {
+  const { locale, localeReady } = useSite();
   return useQuery({
-    queryKey: ["blog-categories"],
+    queryKey: ["blog-categories", locale],
     queryFn: fetchBlogCategories,
+    enabled: localeReady,
   });
 }

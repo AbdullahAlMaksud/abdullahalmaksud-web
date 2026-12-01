@@ -7,6 +7,8 @@ export interface CoreFeature {
 }
 
 export interface Project {
+  translationUnavailable?: boolean;
+  availableLocales?: ("bn" | "en")[];
   id: string;
   title: string;
   slug: string;
@@ -40,6 +42,7 @@ export interface Project {
 }
 
 export interface ProjectFilterParams {
+  locale?: "bn" | "en";
   page?: number;
   limit?: number;
   category?: string;
@@ -69,9 +72,13 @@ export async function getProjects(
 /**
  * Fetch a single project by slug
  */
-export async function getProjectBySlug(slug: string): Promise<ApiResponse<Project>> {
+export async function getProjectBySlug(
+  slug: string,
+  locale: "bn" | "en" = "en"
+): Promise<ApiResponse<Project>> {
   const res = await axiosClient.get<ApiResponse<Project>>(
-    `/api/v1/projects/${encodeURIComponent(slug)}`
+    `/api/v1/projects/${encodeURIComponent(slug)}`,
+    { params: { locale } }
   );
   return res.data;
 }
@@ -79,9 +86,13 @@ export async function getProjectBySlug(slug: string): Promise<ApiResponse<Projec
 /**
  * Fetch a single project by ID
  */
-export async function getProjectById(id: string): Promise<ApiResponse<Project>> {
+export async function getProjectById(
+  id: string,
+  locale: "bn" | "en" = "en"
+): Promise<ApiResponse<Project>> {
   const res = await axiosClient.get<ApiResponse<Project>>(
-    `/api/v1/projects/id/${encodeURIComponent(id)}`
+    `/api/v1/projects/id/${encodeURIComponent(id)}`,
+    { params: { locale } }
   );
   return res.data;
 }

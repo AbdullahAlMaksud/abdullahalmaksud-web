@@ -20,11 +20,13 @@ export const generateMetadata = async ({ params }: BlogPostPageProps): Promise<M
   const { slug } = await params;
   const result = await fetchBlogBySlugStrict(slug);
 
-  if (result.status !== "ok") {
+  if (result.status !== "ok" || result.blog.translationUnavailable) {
     return buildPageMetadata({
       title: "Article",
       path: `/blog/${slug}`,
-      noIndex: result.status === "not_found",
+      noIndex:
+        result.status === "not_found" ||
+        (result.status === "ok" && !!result.blog.translationUnavailable),
     });
   }
 
@@ -55,20 +57,22 @@ const Page = async ({ params }: BlogPostPageProps) => {
     return <NetworkErrorView />;
   }
 
-  const post = mapApiBlogToBlogPost(result.blog);
+  const post = result.blog.translationUnavailable ? null : mapApiBlogToBlogPost(result.blog);
   return (
     <>
-      <JsonLd
-        data={[
-          buildBlogPostingSchema(post),
-          buildBreadcrumbSchema([
-            { name: "Home", path: "/" },
-            { name: "Blog", path: "/blog" },
-            { name: post.title, path: `/blog/${post.slug}` },
-          ]),
-        ]}
-      />
-      <BlogPostScreen post={post} />
+      {post && (
+        <JsonLd
+          data={[
+            buildBlogPostingSchema(post),
+            buildBreadcrumbSchema([
+              { name: "Home", path: "/" },
+              { name: "Blog", path: "/blog" },
+              { name: post.title, path: `/blog/${post.slug}` },
+            ]),
+          ]}
+        />
+      )}
+      <BlogPostScreen initialBlog={result.blog} slug={slug} />
     </>
   );
 };

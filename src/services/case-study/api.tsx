@@ -1,4 +1,5 @@
 import { axiosClient, PaginatedApiResponse, ApiResponse } from "../axios-client";
+import type { ContentPayload } from "@/types/block";
 
 export interface CaseStudyResult {
   metric: string;
@@ -11,7 +12,11 @@ export interface CaseStudy {
   title: string;
   slug: string;
   excerpt?: string;
-  content?: any;
+  content?: ContentPayload;
+  translationUnavailable?: boolean;
+  availableLocales?: ("bn" | "en")[];
+  createdAt?: string;
+  updatedAt?: string;
   contentType?: "blocks" | "lexical" | "markdown" | "html" | "json";
   coverImage?: string;
   screenshots?: string[];
@@ -35,6 +40,7 @@ export interface CaseStudy {
 }
 
 export interface CaseStudyFilterParams {
+  locale?: "bn" | "en";
   page?: number;
   limit?: number;
   category?: string;
@@ -66,9 +72,13 @@ export async function getCaseStudies(
 /**
  * Fetch a single case study by slug
  */
-export async function getCaseStudyBySlug(slug: string): Promise<ApiResponse<CaseStudy>> {
+export async function getCaseStudyBySlug(
+  slug: string,
+  locale: "bn" | "en" = "en"
+): Promise<ApiResponse<CaseStudy>> {
   const res = await axiosClient.get<ApiResponse<CaseStudy>>(
-    `/api/v1/case-studies/${encodeURIComponent(slug)}`
+    `/api/v1/case-studies/${encodeURIComponent(slug)}`,
+    { params: { locale } }
   );
   return res.data;
 }
@@ -76,9 +86,13 @@ export async function getCaseStudyBySlug(slug: string): Promise<ApiResponse<Case
 /**
  * Fetch a single case study by ID
  */
-export async function getCaseStudyById(id: string): Promise<ApiResponse<CaseStudy>> {
+export async function getCaseStudyById(
+  id: string,
+  locale: "bn" | "en" = "en"
+): Promise<ApiResponse<CaseStudy>> {
   const res = await axiosClient.get<ApiResponse<CaseStudy>>(
-    `/api/v1/case-studies/id/${encodeURIComponent(id)}`
+    `/api/v1/case-studies/id/${encodeURIComponent(id)}`,
+    { params: { locale } }
   );
   return res.data;
 }

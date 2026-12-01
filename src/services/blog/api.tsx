@@ -2,6 +2,7 @@ import { axiosClient, PaginatedApiResponse, ApiResponse } from "../axios-client"
 import type { BlogPost } from "@/types/blog";
 
 export interface BlogFilterParams {
+  locale?: "bn" | "en";
   page?: number;
   limit?: number;
   category?: string;
@@ -46,9 +47,13 @@ export async function getBlogs(params?: BlogFilterParams): Promise<PaginatedApiR
 /**
  * Fetch a single blog by slug
  */
-export async function getBlogBySlug(slug: string): Promise<ApiResponse<BlogPost>> {
+export async function getBlogBySlug(
+  slug: string,
+  locale: "bn" | "en" = "en"
+): Promise<ApiResponse<BlogPost>> {
   const res = await axiosClient.get<ApiResponse<BlogPost>>(
-    `/api/v1/blogs/${encodeURIComponent(slug)}`
+    `/api/v1/blogs/${encodeURIComponent(slug)}`,
+    { params: { locale } }
   );
   return res.data;
 }
@@ -56,9 +61,13 @@ export async function getBlogBySlug(slug: string): Promise<ApiResponse<BlogPost>
 /**
  * Fetch a single blog by ID
  */
-export async function getBlogById(id: string): Promise<ApiResponse<BlogPost>> {
+export async function getBlogById(
+  id: string,
+  locale: "bn" | "en" = "en"
+): Promise<ApiResponse<BlogPost>> {
   const res = await axiosClient.get<ApiResponse<BlogPost>>(
-    `/api/v1/blogs/id/${encodeURIComponent(id)}`
+    `/api/v1/blogs/id/${encodeURIComponent(id)}`,
+    { params: { locale } }
   );
   return res.data;
 }

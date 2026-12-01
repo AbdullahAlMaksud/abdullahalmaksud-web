@@ -2,6 +2,8 @@
 
 import React, { useState } from "react";
 import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
+import { MermaidDiagram } from "./MermaidDiagram";
 import { Check, Copy } from "lucide-react";
 import { resolveAssetUrl } from "@/lib/asset-url";
 import type { ContentBlock, ContentBlockData, ContentPayload } from "@/types/block";
@@ -136,6 +138,28 @@ function resolveText(data: ContentBlockData, prefixPattern?: RegExp): string {
 /**
  * Renders an individual structured block (supports both nested `block.data` and flat block shapes)
  */
+function InlineContent({ text }: { text: string }) {
+  return (
+    <ReactMarkdown
+      allowedElements={["a", "strong", "em", "code", "del", "br"]}
+      unwrapDisallowed
+      remarkPlugins={[remarkGfm]}
+      components={{
+        a: ({ children, ...props }) => (
+          <a {...props} className="underline underline-offset-2" rel="noreferrer">
+            {children}
+          </a>
+        ),
+        code: ({ children }) => (
+          <code className="rounded-sm bg-black/5 px-1 font-mono text-[0.9em]">{children}</code>
+        ),
+      }}
+    >
+      {text}
+    </ReactMarkdown>
+  );
+}
+
 function RenderBlock({ block }: { block: ContentBlock }) {
   if (!block || typeof block !== "object") return null;
 
@@ -143,6 +167,14 @@ function RenderBlock({ block }: { block: ContentBlock }) {
   const data = getBlockData(block);
 
   switch (type) {
+    case "markdown": {
+      const source = data.markdown || data.text || "";
+      return /^\s*(flowchart|graph|sequenceDiagram)\b/.test(source) ? (
+        <MermaidDiagram source={source} />
+      ) : (
+        <BlockContentRenderer content={source} />
+      );
+    }
     case "heading": {
       const level = data.level || 2;
       const text = resolveText(data, /^#{1,6}\s*/);
@@ -150,18 +182,42 @@ function RenderBlock({ block }: { block: ContentBlock }) {
       const baseClass = "font-serif tracking-tight text-black font-semibold";
       switch (level) {
         case 1:
-          return <h1 className={`mt-10 mb-4 text-3xl md:text-4xl ${baseClass}`}>{text}</h1>;
+          return (
+            <h1 className={`mt-10 mb-4 text-3xl md:text-4xl ${baseClass}`}>
+              <InlineContent text={text} />
+            </h1>
+          );
         case 2:
-          return <h2 className={`mt-8 mb-4 text-2xl md:text-3xl ${baseClass}`}>{text}</h2>;
+          return (
+            <h2 className={`mt-8 mb-4 text-2xl md:text-3xl ${baseClass}`}>
+              <InlineContent text={text} />
+            </h2>
+          );
         case 3:
-          return <h3 className={`mt-6 mb-3 text-xl md:text-2xl ${baseClass}`}>{text}</h3>;
+          return (
+            <h3 className={`mt-6 mb-3 text-xl md:text-2xl ${baseClass}`}>
+              <InlineContent text={text} />
+            </h3>
+          );
         case 4:
-          return <h4 className={`mt-5 mb-2 text-lg md:text-xl ${baseClass}`}>{text}</h4>;
+          return (
+            <h4 className={`mt-5 mb-2 text-lg md:text-xl ${baseClass}`}>
+              <InlineContent text={text} />
+            </h4>
+          );
         case 5:
-          return <h5 className={`mt-4 mb-2 text-base md:text-lg ${baseClass}`}>{text}</h5>;
+          return (
+            <h5 className={`mt-4 mb-2 text-base md:text-lg ${baseClass}`}>
+              <InlineContent text={text} />
+            </h5>
+          );
         case 6:
         default:
-          return <h6 className={`mt-3 mb-1 text-sm md:text-base ${baseClass}`}>{text}</h6>;
+          return (
+            <h6 className={`mt-3 mb-1 text-sm md:text-base ${baseClass}`}>
+              <InlineContent text={text} />
+            </h6>
+          );
       }
     }
 
@@ -170,7 +226,7 @@ function RenderBlock({ block }: { block: ContentBlock }) {
       if (!text) return null;
       return (
         <p className="my-4 font-sans text-base leading-relaxed whitespace-pre-line text-black/85 md:text-lg">
-          {text}
+          <InlineContent text={text} />
         </p>
       );
     }
@@ -180,7 +236,9 @@ function RenderBlock({ block }: { block: ContentBlock }) {
       if (!text) return null;
       return (
         <blockquote className="my-6 rounded-r border-l-2 border-black/80 bg-black/[0.02] py-2 pr-4 pl-6 font-serif text-lg leading-relaxed text-black/90 italic md:text-xl">
-          <p>{text}</p>
+          <p>
+            <InlineContent text={text} />
+          </p>
           {data.caption && (
             <footer className="mt-2 font-sans text-sm text-black/50 not-italic">
               — {data.caption}
@@ -193,6 +251,7 @@ function RenderBlock({ block }: { block: ContentBlock }) {
     case "code": {
       const code = data.code || data.text || "";
       if (!code) return null;
+      if (data.language?.toLowerCase() === "mermaid") return <MermaidDiagram source={code} />;
       return <CodeBlock code={code} language={data.language} filename={data.filename} />;
     }
 
@@ -204,7 +263,9 @@ function RenderBlock({ block }: { block: ContentBlock }) {
         return (
           <ol className="my-4 list-decimal space-y-2 pl-6 font-sans text-base leading-relaxed text-black/85 md:text-lg">
             {items.map((item, idx) => (
-              <li key={idx}>{item}</li>
+              <li key={idx}>
+                <InlineContent text={item} />
+              </li>
             ))}
           </ol>
         );
@@ -212,7 +273,9 @@ function RenderBlock({ block }: { block: ContentBlock }) {
       return (
         <ul className="my-4 list-disc space-y-2 pl-6 font-sans text-base leading-relaxed text-black/85 marker:text-black/50 md:text-lg">
           {items.map((item, idx) => (
-            <li key={idx}>{item}</li>
+            <li key={idx}>
+              <InlineContent text={item} />
+            </li>
           ))}
         </ul>
       );
@@ -243,7 +306,7 @@ function RenderBlock({ block }: { block: ContentBlock }) {
                 <tr>
                   {headers.map((header, idx) => (
                     <th key={idx} className="px-4 py-2.5 font-semibold text-black">
-                      {header}
+                      <InlineContent text={header} />
                     </th>
                   ))}
                 </tr>
@@ -254,7 +317,7 @@ function RenderBlock({ block }: { block: ContentBlock }) {
                 <tr key={rowIdx} className="hover:bg-black/[0.015]">
                   {(headers.length > 0 ? headers : row).map((_, colIdx) => (
                     <td key={colIdx} className="px-4 py-2.5 text-black/85">
-                      {row[colIdx] || ""}
+                      <InlineContent text={row[colIdx] || ""} />
                     </td>
                   ))}
                 </tr>
@@ -268,7 +331,11 @@ function RenderBlock({ block }: { block: ContentBlock }) {
     default: {
       const text = resolveText(data);
       if (text) {
-        return <p className="my-3 font-sans text-base text-black/80">{text}</p>;
+        return (
+          <p className="my-3 font-sans text-base text-black/80">
+            <InlineContent text={text} />
+          </p>
+        );
       }
       return null;
     }
@@ -398,7 +465,32 @@ export function BlockContentRenderer({ content, className = "" }: BlockContentRe
     return (
       <div className={`prose max-w-none text-black ${className}`}>
         <ReactMarkdown
+          remarkPlugins={[remarkGfm]}
           components={{
+            pre: ({ children }) => <>{children}</>,
+            table: ({ children }) => (
+              <div className="my-6 overflow-x-auto">
+                <table className="w-full border-collapse text-left font-sans text-sm">
+                  {children}
+                </table>
+              </div>
+            ),
+            th: ({ children }) => (
+              <th className="border border-neutral-200 bg-neutral-100 p-3 font-semibold">
+                {children}
+              </th>
+            ),
+            td: ({ children }) => (
+              <td className="border border-neutral-200 p-3 align-top">{children}</td>
+            ),
+            a: ({ href, children }) => (
+              <a
+                href={href}
+                className="underline decoration-neutral-400 underline-offset-4 hover:decoration-black"
+              >
+                {children}
+              </a>
+            ),
             h1: ({ children }) => (
               <h1 className="mt-10 mb-4 font-serif text-3xl font-bold text-black md:text-4xl">
                 {children}
@@ -436,6 +528,8 @@ export function BlockContentRenderer({ content, className = "" }: BlockContentRe
             ),
             code: ({ className: codeClass, children }) => {
               const match = /language-(\w+)/.exec(codeClass || "");
+              if (match?.[1] === "mermaid")
+                return <MermaidDiagram source={String(children).trim()} />;
               const isInline = !match && !String(children).includes("\n");
               if (isInline) {
                 return (

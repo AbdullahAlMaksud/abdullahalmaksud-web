@@ -16,7 +16,6 @@ import {
   StrategicAdvisorySection,
 } from "@/components/sections/StrategicAdvisorySection";
 import { Footer } from "@/components/layout/Footer";
-import { ArticleModal, ModalArticleData } from "@/components/interactive/ArticleModal";
 import { ContactEmailModal } from "@/components/interactive/ContactEmailModal";
 import { NetworkErrorView } from "@/components/common/NetworkErrorView";
 import { HomeSkeleton } from "@/components/common/PageSkeleton";
@@ -37,8 +36,6 @@ export const HomeScreen = () => {
     retry: retrySite,
   } = useSite();
 
-  const [selectedArticle, setSelectedArticle] = useState<ModalArticleData | null>(null);
-  const [isArticleModalOpen, setIsArticleModalOpen] = useState<boolean>(false);
   const [isContactModalOpen, setIsContactModalOpen] = useState<boolean>(false);
 
   const {
@@ -70,6 +67,7 @@ export const HomeScreen = () => {
     refetch: refetchProjects,
   } = useProjectsQuery({
     limit: 10,
+    featured: true,
   });
 
   const {
@@ -104,26 +102,7 @@ export const HomeScreen = () => {
       }));
     }
 
-    const staticEnterprise: DesignSystemModule[] =
-      PORTFOLIO_DATA.enterpriseArchitecture.projects.map((p) => ({
-        id: p.id,
-        tag: p.tag.replace(/^\d+\s*\/\s*/, ""),
-        title: p.title,
-        description: p.description,
-        type: "article",
-        techStack: p.techStack,
-        content: p.fullContent,
-        details: {
-          overview: typeof p.fullContent === "string" ? p.fullContent : p.description,
-          keyPoints: p.metrics,
-        },
-      }));
-
-    const editorialStudy = PORTFOLIO_DATA.designSystems.modules.find(
-      (m) => m.id === "editorial-theme"
-    );
-
-    return editorialStudy ? [...staticEnterprise, editorialStudy] : staticEnterprise;
+    return [];
   }, [caseStudiesRes]);
 
   const dynamicBlogs = useMemo<EssayPublication[]>(() => {
@@ -146,9 +125,9 @@ export const HomeScreen = () => {
 
   const projectList = useMemo<Project[]>(() => {
     const rawList = projectsRes?.data;
-    if (Array.isArray(rawList)) return rawList;
+    if (Array.isArray(rawList)) return rawList.filter((project) => project.status !== "archived");
     const nested = (rawList as unknown as { items?: Project[] })?.items;
-    return Array.isArray(nested) ? nested : [];
+    return Array.isArray(nested) ? nested.filter((project) => project.status !== "archived") : [];
   }, [projectsRes]);
 
   const dynamicBooks = useMemo<BookCoverItem[]>(() => {
@@ -234,16 +213,6 @@ export const HomeScreen = () => {
     return <HomeSkeleton />;
   }
 
-  const handleOpenArticle = (data: ModalArticleData) => {
-    setSelectedArticle(data);
-    setIsArticleModalOpen(true);
-  };
-
-  const handleCloseArticle = () => {
-    setIsArticleModalOpen(false);
-    setSelectedArticle(null);
-  };
-
   const caseStudyTitle =
     locale === "bn" ? "কেস স্টাডি ও টেকনিক্যাল রাইটিং" : "Case Study & Technical Writing";
   const blogsTitle = locale === "bn" ? "ব্লগ" : "Blog";
@@ -290,9 +259,7 @@ export const HomeScreen = () => {
           title={caseStudyTitle}
           viewAllHref="/case-studies"
           viewAllLabel={viewAllLabel}
-          modalCategoryLabel={site.sections.caseStudyModalLabel}
           modules={caseStudyModules}
-          onSelectModule={handleOpenArticle}
         />
         <AboutFlowBlock advisory={site.advisory} learnMoreLabel={site.nav.about} />
         <BlogsSection
@@ -317,12 +284,6 @@ export const HomeScreen = () => {
         copyright={site.footer.copyright}
         rights={site.footer.rights}
         socials={site.footer.socials}
-      />
-
-      <ArticleModal
-        article={selectedArticle}
-        isOpen={isArticleModalOpen}
-        onClose={handleCloseArticle}
       />
 
       <ContactEmailModal isOpen={isContactModalOpen} onClose={() => setIsContactModalOpen(false)} />

@@ -57,7 +57,10 @@ export const GET = async (): Promise<Response> => {
     "",
     "## Technical Case Studies",
     "",
-    ...caseStudies.map((cs) => `- ${cs.title} (${cs.category}): ${cs.excerpt || cs.challenge}`),
+    ...caseStudies.map(
+      (cs) =>
+        `- [${cs.title}](${buildAbsoluteUrl(`/case-studies/${cs.slug}`)}) (${cs.category}): ${cs.excerpt || cs.challenge}`
+    ),
     "",
     "## Projects & Systems",
     "",

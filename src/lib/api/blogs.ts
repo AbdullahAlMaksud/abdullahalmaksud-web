@@ -4,6 +4,8 @@ import { BlogPost } from "@/types/blog";
 import type { ContentPayload } from "@/types/block";
 
 export interface ApiBlog {
+  translationUnavailable?: boolean;
+  availableLocales?: ("bn" | "en")[];
   _id?: string;
   id?: string;
   title: string;
@@ -24,6 +26,7 @@ export interface ApiBlog {
 }
 
 export interface BlogQueryParams {
+  locale?: "bn" | "en";
   page?: number;
   limit?: number;
   category?: string;
@@ -39,7 +42,7 @@ export interface BlogQueryParams {
 export async function fetchBlogs(
   params: BlogQueryParams = {}
 ): Promise<PaginatedApiResponse<ApiBlog>> {
-  const queryParams = new URLSearchParams();
+  const queryParams = new URLSearchParams({ locale: params.locale || "en" });
   if (params.page) queryParams.set("page", String(params.page));
   if (params.limit) queryParams.set("limit", String(params.limit));
   if (params.category) queryParams.set("category", params.category);
@@ -65,9 +68,14 @@ export type FetchBlogSlugResult =
 /**
  * Fetch a single blog post by slug, distinguishing 404 vs network/server error.
  */
-export async function fetchBlogBySlugStrict(slug: string): Promise<FetchBlogSlugResult> {
+export async function fetchBlogBySlugStrict(
+  slug: string,
+  locale: "bn" | "en" = "en"
+): Promise<FetchBlogSlugResult> {
   try {
-    const res = await apiClient.get<ApiResponse<ApiBlog>>(`/api/blogs/${encodeURIComponent(slug)}`);
+    const res = await apiClient.get<ApiResponse<ApiBlog>>(
+      `/api/blogs/${encodeURIComponent(slug)}?locale=${locale}`
+    );
     if (!res.data?.data) {
       return { status: "not_found" };
     }
@@ -83,8 +91,13 @@ export async function fetchBlogBySlugStrict(slug: string): Promise<FetchBlogSlug
 /**
  * Fetch a single blog post by its slug (returns null on error/404).
  */
-export async function fetchBlogBySlug(slug: string): Promise<ApiBlog | null> {
-  const res = await safeGet<ApiResponse<ApiBlog>>(`/api/blogs/${encodeURIComponent(slug)}`);
+export async function fetchBlogBySlug(
+  slug: string,
+  locale: "bn" | "en" = "en"
+): Promise<ApiBlog | null> {
+  const res = await safeGet<ApiResponse<ApiBlog>>(
+    `/api/blogs/${encodeURIComponent(slug)}?locale=${locale}`
+  );
   return res?.data || null;
 }
 

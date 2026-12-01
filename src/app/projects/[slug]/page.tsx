@@ -19,6 +19,7 @@ export const generateMetadata = async ({ params }: ProjectPageProps): Promise<Me
   if (!project) {
     return buildPageMetadata({
       title: "Project",
+      noIndex: true,
       path: `/projects/${slug}`,
     });
   }

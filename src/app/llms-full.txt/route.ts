@@ -94,13 +94,14 @@ export const GET = async (): Promise<Response> => {
     ...caseStudies.flatMap((cs) =>
       [
         `### ${cs.title}`,
+        `- URL: ${buildAbsoluteUrl(`/case-studies/${cs.slug}`)}`,
         `- Category: ${cs.category}`,
         cs.stack?.length ? `- Stack: ${cs.stack.join(", ")}` : "",
         cs.excerpt ? `- Summary: ${cs.excerpt}` : "",
         cs.results?.length
           ? `- Results:\n${cs.results.map((r) => `  - ${r.metric}: ${r.value}`).join("\n")}`
           : "",
-        cs.content ? `\n${cs.content.trim()}` : "",
+        cs.content ? `\n${extractPlainText(cs.content)}` : "",
         "",
       ].filter(Boolean)
     ),

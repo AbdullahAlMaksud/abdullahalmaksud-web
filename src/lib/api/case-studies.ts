@@ -1,4 +1,5 @@
 import { apiClient, safeGet, ApiResponse, PaginatedApiResponse } from "./client";
+import type { ContentPayload } from "@/types/block";
 
 export interface CaseStudyResult {
   metric: string;
@@ -18,7 +19,7 @@ export interface ApiCaseStudy {
   challenge: string;
   solution: string;
   results?: CaseStudyResult[];
-  content?: string;
+  content?: ContentPayload;
   coverImage?: string;
   featured: boolean;
   tags: string[];

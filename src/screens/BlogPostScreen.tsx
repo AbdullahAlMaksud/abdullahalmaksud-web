@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { TopHeader } from "@/components/layout/TopHeader";
 import { Footer } from "@/components/layout/Footer";
@@ -8,26 +8,57 @@ import { NetworkErrorView } from "@/components/common/NetworkErrorView";
 import { PageSkeleton } from "@/components/common/PageSkeleton";
 import { ArrowLeft } from "lucide-react";
 import { BlockContentRenderer } from "@/components/content/BlockContentRenderer";
-import { BlogPost } from "@/types/blog";
+import { useQuery } from "@tanstack/react-query";
+import { fetchBlogBySlugStrict, mapApiBlogToBlogPost, type ApiBlog } from "@/lib/api/blogs";
+import { TranslationUnavailable } from "@/components/content/TranslationUnavailable";
 import { useSite } from "@/contexts/SiteContext";
 import { resolveAssetUrl } from "@/lib/asset-url";
 
 interface BlogPostScreenProps {
-  post: BlogPost;
+  initialBlog: ApiBlog;
+  slug: string;
 }
 
-export const BlogPostScreen = ({ post }: BlogPostScreenProps) => {
-  const { site, isLoading, isError, retry } = useSite();
-  const coverUrl = resolveAssetUrl(post.coverImage ?? post.cover);
+export const BlogPostScreen = ({ initialBlog, slug }: BlogPostScreenProps) => {
+  const { locale, localeReady, site, isLoading, isError, retry } = useSite();
+  const articleQuery = useQuery({
+    queryKey: ["published-blog", slug, locale],
+    enabled: localeReady,
+    initialData: locale === "en" ? initialBlog : undefined,
+    queryFn: async () => {
+      const result = await fetchBlogBySlugStrict(slug, locale);
+      if (result.status === "error") throw new Error("Article request failed");
+      return result.status === "ok" ? result.blog : null;
+    },
+    retry: 1,
+    staleTime: 0,
+  });
+  const rawPost = articleQuery.data;
+  const post = rawPost && !rawPost.translationUnavailable ? mapApiBlogToBlogPost(rawPost) : null;
+  useEffect(() => {
+    if (post) document.title = post.title + " — Abdullah Al Maksud";
+  }, [post?.title, locale]);
+  const coverUrl = resolveAssetUrl(post?.coverImage ?? post?.cover);
   const [coverFailed, setCoverFailed] = useState(false);
 
-  if (isError) {
-    return <NetworkErrorView onRetry={retry} />;
+  if (isError || articleQuery.isError) {
+    return (
+      <NetworkErrorView
+        onRetry={() => {
+          retry();
+          void articleQuery.refetch();
+        }}
+      />
+    );
   }
 
-  if (isLoading || !site) {
+  if (isLoading || !localeReady || articleQuery.isLoading || !site) {
     return <PageSkeleton />;
   }
+
+  if (rawPost?.translationUnavailable)
+    return <TranslationUnavailable availableLocales={rawPost.availableLocales} />;
+  if (!post) return <NetworkErrorView onRetry={() => void articleQuery.refetch()} />;
 
   return (
     <div className="flex min-h-screen flex-col justify-between bg-[#F7F7F5] text-[#111]">

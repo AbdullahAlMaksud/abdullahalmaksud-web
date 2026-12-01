@@ -1,3 +1,4 @@
+import { useSite } from "@/contexts/SiteContext";
 import { useQuery, type UseQueryOptions, type UseQueryResult } from "@tanstack/react-query";
 import { projectKeys } from "./query-key";
 import {
@@ -24,11 +25,15 @@ export function useProjectsQuery(
     "queryKey" | "queryFn"
   >
 ): UseQueryResult<ApiResponse<Project[]> | PaginatedApiResponse<Project>, Error> {
+  const { locale, localeReady } = useSite();
   return useQuery({
-    queryKey: projectKeys.list(filters),
-    queryFn: () => getProjects(filters),
+    queryKey: projectKeys.list({ ...filters, locale }),
+    queryFn: () => getProjects({ ...filters, locale }),
     staleTime: 60 * 1000,
     ...options,
+    enabled: localeReady ? (options?.enabled ?? true) : false,
+    initialData: locale === "en" ? options?.initialData : undefined,
+    placeholderData: undefined,
   });
 }
 
@@ -47,12 +52,15 @@ export function useProjectBySlugQuery(
     "queryKey" | "queryFn"
   >
 ): UseQueryResult<ApiResponse<Project>, Error> {
+  const { locale, localeReady } = useSite();
   return useQuery({
-    queryKey: projectKeys.detail(slug),
-    queryFn: () => getProjectBySlug(slug),
-    enabled: Boolean(slug),
+    queryKey: projectKeys.detail(slug, locale),
+    queryFn: () => getProjectBySlug(slug, locale),
     staleTime: 5 * 60 * 1000,
     ...options,
+    enabled: localeReady && Boolean(slug) ? (options?.enabled ?? true) : false,
+    initialData: locale === "en" ? options?.initialData : undefined,
+    placeholderData: undefined,
   });
 }
 
@@ -71,11 +79,14 @@ export function useProjectByIdQuery(
     "queryKey" | "queryFn"
   >
 ): UseQueryResult<ApiResponse<Project>, Error> {
+  const { locale, localeReady } = useSite();
   return useQuery({
-    queryKey: projectKeys.detail(id),
-    queryFn: () => getProjectById(id),
-    enabled: Boolean(id),
+    queryKey: projectKeys.detail(id, locale),
+    queryFn: () => getProjectById(id, locale),
     staleTime: 5 * 60 * 1000,
     ...options,
+    enabled: localeReady && Boolean(id) ? (options?.enabled ?? true) : false,
+    initialData: locale === "en" ? options?.initialData : undefined,
+    placeholderData: undefined,
   });
 }

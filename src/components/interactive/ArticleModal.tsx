@@ -40,7 +40,7 @@ export const ArticleModal: React.FC<ArticleModalProps> = ({ article, isOpen, onC
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-h-[85vh] max-w-2xl overflow-y-auto border-neutral-300 bg-white p-6 sm:p-8">
+      <DialogContent className="max-h-[85vh] max-w-2xl grid-cols-[minmax(0,1fr)] overflow-y-auto border-neutral-300 bg-white p-6 wrap-anywhere sm:p-8">
         <DialogHeader className="border-b border-neutral-200 pb-4">
           <div className="mb-1 flex items-center space-x-2">
             <Badge variant="outline">{article.tag}</Badge>

@@ -16,7 +16,16 @@ export interface ApiProject {
   role?: string;
   year?: string;
   category: string;
-  status: "Completed" | "In Progress" | "Concept" | "Archived";
+  status:
+    | "live"
+    | "case-study"
+    | "prototype"
+    | "archived"
+    | "building"
+    | "Completed"
+    | "In Progress"
+    | "Concept"
+    | "Archived";
   featured: boolean;
   coverImage?: string;
   galleryImages?: string[];

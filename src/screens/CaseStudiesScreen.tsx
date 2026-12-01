@@ -1,14 +1,14 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import { CaseStudyEmptyState } from "@/components/content/CaseStudyEmptyState";
+
+import React, { useMemo } from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { TopHeader } from "@/components/layout/TopHeader";
 import { Footer } from "@/components/layout/Footer";
 import { NetworkErrorView } from "@/components/common/NetworkErrorView";
 import { PageSkeleton } from "@/components/common/PageSkeleton";
-import { ArticleModal, type ModalArticleData } from "@/components/interactive/ArticleModal";
-import { PORTFOLIO_DATA } from "@/data/portfolio-data";
 import { useSite } from "@/contexts/SiteContext";
 import { useCaseStudiesQuery } from "@/services/case-study";
 import type { DesignSystemModule } from "@/types/portfolio";
@@ -21,8 +21,6 @@ export const CaseStudiesScreen: React.FC = () => {
     isError: isSiteError,
     retry: retrySite,
   } = useSite();
-
-  const [selected, setSelected] = useState<ModalArticleData | null>(null);
 
   const {
     data: caseStudiesRes,
@@ -53,22 +51,7 @@ export const CaseStudiesScreen: React.FC = () => {
       }));
     }
 
-    const staticEnterprise: DesignSystemModule[] =
-      PORTFOLIO_DATA.enterpriseArchitecture.projects.map((p) => ({
-        id: p.id,
-        tag: p.tag.replace(/^\d+\s*\/\s*/, ""),
-        title: p.title,
-        description: p.description,
-        type: "article",
-        techStack: p.techStack,
-        content: p.fullContent,
-        details: {
-          overview: typeof p.fullContent === "string" ? p.fullContent : p.description,
-          keyPoints: p.metrics,
-        },
-      }));
-
-    return [...staticEnterprise, ...PORTFOLIO_DATA.designSystems.modules];
+    return [];
   }, [caseStudiesRes]);
 
   if (isSiteError || isErrorStudies) {
@@ -124,21 +107,11 @@ export const CaseStudiesScreen: React.FC = () => {
           </header>
 
           <div className="space-y-4">
+            {!studies.length && <CaseStudyEmptyState />}
             {studies.map((item, idx) => (
-              <button
+              <Link
                 key={item.id}
-                type="button"
-                onClick={() =>
-                  setSelected({
-                    tag: item.tag,
-                    title: item.title,
-                    category: site.sections.caseStudyModalLabel || "Case Study",
-                    description: item.description,
-                    fullContent: item.content ?? item.details?.overview,
-                    techStack: item.techStack,
-                    metrics: item.details?.keyPoints,
-                  })
-                }
+                href={`/case-studies/${encodeURIComponent(item.id)}`}
                 className="group flex w-full cursor-pointer items-start justify-between gap-6 border-l-2 border-[#111] bg-white p-6 text-left shadow-[0_4px_20px_rgba(0,0,0,0.03)] transition-shadow hover:shadow-[0_12px_32px_rgba(0,0,0,0.07)] sm:p-7"
               >
                 <div className="space-y-2.5">
@@ -166,7 +139,7 @@ export const CaseStudiesScreen: React.FC = () => {
                 </div>
 
                 <ArrowRight className="mt-1 h-4 w-4 shrink-0 text-neutral-400 transition-transform group-hover:translate-x-1 group-hover:text-[#111]" />
-              </button>
+              </Link>
             ))}
           </div>
         </main>
@@ -176,12 +149,6 @@ export const CaseStudiesScreen: React.FC = () => {
         copyright={site.footer.copyright}
         rights={site.footer.rights}
         socials={site.footer.socials}
-      />
-
-      <ArticleModal
-        article={selected}
-        isOpen={Boolean(selected)}
-        onClose={() => setSelected(null)}
       />
     </div>
   );

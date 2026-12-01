@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { TranslationUnavailable } from "@/components/content/TranslationUnavailable";
 import Link from "next/link";
 import axios from "axios";
 import { ArrowLeft, ArrowUpRight, Code2 } from "lucide-react";
@@ -9,6 +10,7 @@ import { Footer } from "@/components/layout/Footer";
 import { NetworkErrorView } from "@/components/common/NetworkErrorView";
 import { PageSkeleton } from "@/components/common/PageSkeleton";
 import { BlockContentRenderer } from "@/components/content/BlockContentRenderer";
+import { ProjectCoverGallery } from "@/components/interactive/ProjectCoverGallery";
 import { useSite } from "@/contexts/SiteContext";
 import { useProjectBySlugQuery } from "@/services/project";
 
@@ -57,6 +59,9 @@ export const ProjectDetailScreen: React.FC<ProjectDetailScreenProps> = ({ slug }
 
   const project = projectRes?.data;
 
+  if (project?.translationUnavailable)
+    return <TranslationUnavailable availableLocales={project.availableLocales} />;
+
   if (isNotFound || !project) {
     return (
       <div className="flex min-h-screen flex-col justify-between bg-[#F7F7F5] text-[#111]">
@@ -89,6 +94,13 @@ export const ProjectDetailScreen: React.FC<ProjectDetailScreenProps> = ({ slug }
 
   const liveUrl = project.liveLink || project.link || project.demo;
   const githubUrl = project.github || project.gitRepo || project.repo;
+  const coverImages = [
+    ...new Set(
+      [project.coverImage || project.image || "", ...(project.screenshots || [])]
+        .map((path) => path.trim())
+        .filter(Boolean)
+    ),
+  ];
   const stack = (project.stack && project.stack.length > 0 ? project.stack : project.tags) || [];
   const overviewContent =
     project.content || project.fullContent || project.longDescription || project.description;
@@ -152,6 +164,10 @@ export const ProjectDetailScreen: React.FC<ProjectDetailScreenProps> = ({ slug }
               </div>
             )}
           </header>
+
+          {coverImages.length > 0 && (
+            <ProjectCoverGallery images={coverImages} title={project.title} locale={locale} />
+          )}
 
           {stack.length > 0 && (
             <section className="space-y-3">

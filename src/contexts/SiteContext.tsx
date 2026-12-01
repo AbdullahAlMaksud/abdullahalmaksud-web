@@ -6,6 +6,7 @@ import type { SiteLocaleData, SupportedLocale } from "@/types/site";
 
 interface SiteContextValue {
   locale: SupportedLocale;
+  localeReady: boolean;
   setLocale: (locale: SupportedLocale) => void;
   site: SiteLocaleData | null;
   isLoading: boolean;
@@ -16,6 +17,7 @@ interface SiteContextValue {
 
 const SiteContext = createContext<SiteContextValue>({
   locale: "en",
+  localeReady: false,
   setLocale: () => {},
   site: null,
   isLoading: true,
@@ -27,6 +29,7 @@ const SiteContext = createContext<SiteContextValue>({
 const LOCALE_STORAGE_KEY = "aam_web_locale";
 
 export const SiteProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const [localeReady, setLocaleReady] = useState(false);
   const [locale, setLocaleState] = useState<SupportedLocale>("en");
 
   useEffect(() => {
@@ -37,6 +40,8 @@ export const SiteProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
     } catch {
       // Ignore storage access errors
+    } finally {
+      setLocaleReady(true);
     }
   }, []);
 
@@ -49,7 +54,9 @@ export const SiteProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   }, []);
 
-  const { data, isLoading, isError, error, refetch } = useSiteQuery(locale);
+  const { data, isLoading, isError, error, refetch } = useSiteQuery(locale, {
+    enabled: localeReady,
+  });
   const site = data?.data || null;
 
   useEffect(() => {
@@ -69,9 +76,10 @@ export const SiteProvider: React.FC<{ children: React.ReactNode }> = ({ children
     <SiteContext.Provider
       value={{
         locale,
+        localeReady,
         setLocale,
         site,
-        isLoading,
+        isLoading: !localeReady || isLoading,
         isError,
         error: error ?? null,
         retry,

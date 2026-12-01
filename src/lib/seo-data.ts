@@ -51,7 +51,7 @@ export const getSeoBlogs = async (includeContent = false): Promise<SeoBlogItem[]
     }));
   }
 
-  return BLOG_POSTS.map((post) => ({ post }));
+  return [];
 };
 
 export const getSeoBooks = async (): Promise<BookPublication[]> => {
@@ -80,55 +80,26 @@ export const getSeoCaseStudies = async (): Promise<ApiCaseStudy[]> => {
     return res.data;
   }
 
-  return PORTFOLIO_DATA.enterpriseArchitecture.projects.map((p) => {
-    const textContent = extractPlainText(p.fullContent);
-    return {
-      title: p.title,
-      slug: p.id,
-      client: "Enterprise",
-      category: p.tag,
-      excerpt: p.description,
-      challenge: p.description,
-      solution: textContent,
-      results: (p.metrics || []).map((m) => ({ metric: "Outcome", value: m })),
-      content: textContent,
-      featured: true,
-      tags: [],
-      stack: p.techStack || [],
-      isPublished: true,
-      createdAt: "",
-      updatedAt: "",
-    };
-  });
+  return [];
 };
 
 export const getSeoProjects = async (): Promise<ApiProject[]> => {
   const res = await fetchJsonWithTimeout<{ data?: ApiProject[] }>("/api/v1/projects?limit=20");
   if (res?.data && res.data.length > 0) {
-    return res.data;
+    return res.data.filter((project) => project.status.toLowerCase() !== "archived");
   }
 
-  return PORTFOLIO_DATA.designSystems.modules.map((m, idx) => ({
-    title: m.title,
-    slug: m.id,
-    description: m.description,
-    category: m.tag,
-    status: "Completed",
-    featured: true,
-    tags: [],
-    stack: [],
-    sortOrder: idx,
-    isPublished: true,
-    createdAt: "",
-    updatedAt: "",
-  }));
+  return [];
 };
 
 export const getSeoProjectBySlug = async (slug: string): Promise<ApiProject | null> => {
   const res = await fetchJsonWithTimeout<{ data?: ApiProject }>(
     `/api/v1/projects/${encodeURIComponent(slug)}`
   );
-  return res?.data || null;
+  return res?.data &&
+    !(res.data as ApiProject & { translationUnavailable?: boolean }).translationUnavailable
+    ? res.data
+    : null;
 };
 
 const extractBlocksText = (blocks: ContentBlock[]): string =>
