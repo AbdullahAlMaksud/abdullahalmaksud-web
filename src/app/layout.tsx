@@ -163,7 +163,7 @@ const RootLayout = ({
       suppressHydrationWarning
       className={`${purno.variable} ${inter.variable} ${newsreader.variable} ${jetbrainsMono.variable} ${playfairDisplay.variable} scroll-smooth antialiased`}
     >
-      <body className="min-h-screen bg-white font-sans text-black selection:bg-black selection:text-white">
+      <body className="min-h-screen bg-[#F7F7F5] font-sans text-black selection:bg-black selection:text-white">
         <JsonLd data={[buildPersonSchema(), buildWebsiteSchema()]} />
         <LenisProvider>
           <QueryProvider>

@@ -74,6 +74,10 @@ html[lang="bn"] {
   --font-display: var(--font-active-display);
 }
 
+html {
+  background-color: #f7f7f5;
+}
+
 body {
   font-family: var(--font-active-sans);
 }
