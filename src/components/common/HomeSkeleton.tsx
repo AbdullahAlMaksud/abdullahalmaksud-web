@@ -1,12 +1,9 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import { useSite } from "@/contexts/SiteContext";
-import { AnimatedBrandMark } from "./AnimatedBrandMark";
 import { FullScreenLoader } from "./FullScreenLoader";
+import DotGather from "./stipple/components/DotGather";
 import styles from "./FullScreenLoader.module.css";
-
-const DotGather = dynamic(() => import("./stipple/components/DotGather"), { ssr: false });
 
 export function HomeSkeleton() {
   const { locale } = useSite();
@@ -14,10 +11,11 @@ export function HomeSkeleton() {
   return (
     <FullScreenLoader label={locale === "bn" ? "পোর্টফোলিও লোড হচ্ছে" : "Loading portfolio"}>
       <div className={styles.stipple} aria-hidden="true">
-        <AnimatedBrandMark animated={false} className={styles.placeholder} />
         {/* Show HomeSkeleton while landing data loads. Preview / with network throttling.
             fullscreen makes the canvas cover the viewport. alternateOrigins loops
-            scatter and centre-burst gathering until the page data is ready. */}
+            scatter and centre-burst gathering until the page data is ready.
+            Import directly so the initial server-rendered loader already contains
+            the animation canvas, without a separate icon or lazy-loading stage. */}
         <DotGather fullscreen alternateOrigins loop duration={2200} hold={700} trails={false} />
       </div>
     </FullScreenLoader>
