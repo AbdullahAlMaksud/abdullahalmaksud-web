@@ -15,7 +15,7 @@ export function SectionHeading({
   alignRight?: boolean;
 }) {
   return (
-    <div className={`space-y-4${alignRight ? "lg:text-right" : ""}`}>
+    <div className={alignRight ? "space-y-4 lg:text-right" : "space-y-4"}>
       <h2
         id={id}
         className="font-display text-3xl leading-[1.05] font-bold tracking-tight text-[#111] sm:text-4xl lg:text-5xl"
@@ -23,7 +23,11 @@ export function SectionHeading({
         {title}
       </h2>
       <div
-        className={`hidden h-px w-12 bg-neutral-300 lg:block${alignRight ? "lg:ml-auto" : ""}`}
+        className={
+          alignRight
+            ? "hidden h-px w-12 bg-neutral-300 lg:ml-auto lg:block"
+            : "hidden h-px w-12 bg-neutral-300 lg:block"
+        }
       />
       <div>
         <Link
