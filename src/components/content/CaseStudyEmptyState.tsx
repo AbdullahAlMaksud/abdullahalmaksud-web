@@ -2,6 +2,6 @@
 
 import { ContentEmptyState } from "./ContentEmptyState";
 
-export function CaseStudyEmptyState() {
-  return <ContentEmptyState kind="case-studies" />;
+export function CaseStudyEmptyState({ featured = false }: { featured?: boolean }) {
+  return <ContentEmptyState kind="case-studies" featured={featured} />;
 }

@@ -246,14 +246,14 @@ export const BlogsSection: React.FC<BlogsSectionProps> = ({
 
                 {restPosts.length > 0 && (
                   <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                    {restPosts.slice(0, 4).map((item, idx) => (
+                    {restPosts.map((item, idx) => (
                       <BlogSplitCard key={item.id} item={item} idx={idx + 1} />
                     ))}
                   </div>
                 )}
               </ParallaxBox>
             ) : (
-              <ContentEmptyState kind="blogs" />
+              <ContentEmptyState kind="blogs" featured />
             )}
           </div>
         </div>

@@ -138,7 +138,7 @@ export const ProjectsInvolvementSection: React.FC<ProjectsInvolvementSectionProp
               <ProjectCard key={project.slug || project.id} project={project} locale={locale} />
             ))
           ) : (
-            <ContentEmptyState kind="projects" />
+            <ContentEmptyState kind="projects" featured />
           )}
         </div>
       </div>

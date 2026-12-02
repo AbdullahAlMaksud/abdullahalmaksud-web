@@ -26,6 +26,7 @@ import { useBlogsQuery } from "@/services/blog";
 import { useProjectsQuery, type Project } from "@/services/project";
 import { useBookBundleQuery, useBooksQuery } from "@/services/book";
 import type { EssayPublication, DesignSystemModule } from "@/types/portfolio";
+import { useFeaturedLimitsQuery } from "@/services/featured";
 
 export const HomeScreen = () => {
   const {
@@ -37,37 +38,51 @@ export const HomeScreen = () => {
   } = useSite();
 
   const [isContactModalOpen, setIsContactModalOpen] = useState<boolean>(false);
+  const featuredLimits = useFeaturedLimitsQuery();
+  const limits = featuredLimits.data || { projects: 4, "case-studies": 3, blogs: 5 };
 
   const {
     data: caseStudiesRes,
     isLoading: isCaseStudiesLoading,
     isError: isCaseStudiesError,
     refetch: refetchCaseStudies,
-  } = useCaseStudiesQuery({
-    published: true,
-    limit: 4,
-    includeContent: true,
-  });
+  } = useCaseStudiesQuery(
+    {
+      published: true,
+      featured: true,
+      limit: limits["case-studies"],
+      includeContent: true,
+    },
+    { enabled: !!featuredLimits.data && limits["case-studies"] > 0 }
+  );
 
   const {
     data: blogsRes,
     isLoading: isBlogsLoading,
     isError: isBlogsError,
     refetch: refetchBlogs,
-  } = useBlogsQuery({
-    published: true,
-    limit: 5,
-    includeContent: true,
-  });
+  } = useBlogsQuery(
+    {
+      published: true,
+      featured: true,
+      limit: limits.blogs,
+      includeContent: true,
+    },
+    { enabled: !!featuredLimits.data && limits.blogs > 0 }
+  );
 
   const {
     data: projectsRes,
     isLoading: isProjectsLoading,
     isError: isProjectsError,
     refetch: refetchProjects,
-  } = useProjectsQuery({
-    limit: 10,
-  });
+  } = useProjectsQuery(
+    {
+      featured: true,
+      limit: limits.projects,
+    },
+    { enabled: !!featuredLimits.data && limits.projects > 0 }
+  );
 
   const {
     data: bookBundleRes,
@@ -181,6 +196,7 @@ export const HomeScreen = () => {
   }, [booksRes, bookBundleRes]);
 
   const hasError =
+    featuredLimits.isError ||
     isSiteError ||
     isCaseStudiesError ||
     isBlogsError ||
@@ -188,6 +204,7 @@ export const HomeScreen = () => {
     isBookBundleError ||
     isBooksError;
   const isInitialLoading =
+    featuredLimits.isLoading ||
     isSiteLoading ||
     isCaseStudiesLoading ||
     isBlogsLoading ||
@@ -196,6 +213,7 @@ export const HomeScreen = () => {
     isBooksLoading;
 
   const handleRetryAll = () => {
+    void featuredLimits.refetch();
     retrySite();
     void refetchCaseStudies();
     void refetchBlogs();
@@ -244,30 +262,36 @@ export const HomeScreen = () => {
 
         <DisciplineBarSection disciplines={site.advisory.pillars} />
         {/* Projects */}
-        <ProjectsInvolvementSection
-          id="design"
-          locale={locale}
-          title={site.sections.projectsTitle}
-          viewAllHref="/projects"
-          viewAllLabel={viewAllLabel}
-          projects={projectList}
-        />
+        {limits.projects > 0 && (
+          <ProjectsInvolvementSection
+            id="design"
+            locale={locale}
+            title={site.sections.projectsTitle}
+            viewAllHref="/projects"
+            viewAllLabel={viewAllLabel}
+            projects={projectList}
+          />
+        )}
         {/* Case Study & Technical Writing */}
-        <DesignSystemsSection
-          id="work"
-          title={caseStudyTitle}
-          viewAllHref="/case-studies"
-          viewAllLabel={viewAllLabel}
-          modules={caseStudyModules}
-        />
+        {limits["case-studies"] > 0 && (
+          <DesignSystemsSection
+            id="work"
+            title={caseStudyTitle}
+            viewAllHref="/case-studies"
+            viewAllLabel={viewAllLabel}
+            modules={caseStudyModules}
+          />
+        )}
         <AboutFlowBlock advisory={site.advisory} learnMoreLabel={site.nav.about} />
-        <BlogsSection
-          title={blogsTitle}
-          subtitle={blogSubtitle}
-          readArticleLabel={site.sections.writingModalLabel}
-          viewAllWritingsLabel={viewAllLabel}
-          items={dynamicBlogs}
-        />
+        {limits.blogs > 0 && (
+          <BlogsSection
+            title={blogsTitle}
+            subtitle={blogSubtitle}
+            readArticleLabel={site.sections.writingModalLabel}
+            viewAllWritingsLabel={viewAllLabel}
+            items={dynamicBlogs}
+          />
+        )}
 
         {/* Full-width 300px Minimal Book Banner Ad */}
         {/* <BookBannerAd book={dynamicBooks[0]} ctaLabel={site.sections.viewBookDetails} /> */}

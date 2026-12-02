@@ -24,8 +24,8 @@ const messages = {
   },
 };
 
-async function hasPublishedContent(kind: ContentKind, locale: SupportedLocale) {
-  const params = { locale, limit: 1 };
+async function hasPublishedContent(kind: ContentKind, locale: SupportedLocale, featured: boolean) {
+  const params = { locale, limit: 1, ...(featured ? { featured: true } : {}) };
   if (kind === "projects") {
     const response = await getProjects(params);
     return !!response.data?.some((project) => project.status !== "archived");
@@ -38,12 +38,18 @@ async function hasPublishedContent(kind: ContentKind, locale: SupportedLocale) {
   return !!response.data?.length;
 }
 
-export function ContentEmptyState({ kind }: { kind: ContentKind }) {
+export function ContentEmptyState({
+  kind,
+  featured = false,
+}: {
+  kind: ContentKind;
+  featured?: boolean;
+}) {
   const { locale, setLocale } = useSite();
   const other = locale === "bn" ? "en" : "bn";
   const { data: hasOtherContent } = useQuery({
-    queryKey: [kind, "availability", other],
-    queryFn: () => hasPublishedContent(kind, other),
+    queryKey: [kind, "availability", other, featured],
+    queryFn: () => hasPublishedContent(kind, other, featured),
     staleTime: 60_000,
     retry: 1,
   });
@@ -51,7 +57,11 @@ export function ContentEmptyState({ kind }: { kind: ContentKind }) {
   return (
     <div className="space-y-4 border-l-2 border-[#111] bg-white p-6 sm:p-7">
       <p className="font-editorial-body text-sm leading-relaxed text-neutral-600">
-        {messages[kind][locale]}
+        {featured
+          ? locale === "bn"
+            ? `বাংলায় এখনও কোনো ${kind === "projects" ? "প্রজেক্ট" : kind === "blogs" ? "ব্লগ" : "কেস স্টাডি"} ফিচার করা হয়নি।`
+            : `No ${kind === "projects" ? "projects" : kind === "blogs" ? "blog posts" : "case studies"} are featured in English yet.`
+          : messages[kind][locale]}
       </p>
       {hasOtherContent && (
         <button

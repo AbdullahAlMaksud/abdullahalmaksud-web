@@ -86,7 +86,7 @@ export const DesignSystemsSection: React.FC<DesignSystemsSectionProps> = ({
           </ParallaxBox>
         ) : (
           <div className="lg:order-1 lg:col-span-8">
-            <CaseStudyEmptyState />
+            <CaseStudyEmptyState featured />
           </div>
         )}
       </div>
