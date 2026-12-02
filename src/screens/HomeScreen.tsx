@@ -67,7 +67,6 @@ export const HomeScreen = () => {
     refetch: refetchProjects,
   } = useProjectsQuery({
     limit: 10,
-    featured: true,
   });
 
   const {
