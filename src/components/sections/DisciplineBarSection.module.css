@@ -1,0 +1,7 @@
+.title {
+  font-family: var(--font-playfair), var(--font-discipline-bangla), serif;
+}
+
+.title:lang(bn) {
+  font-family: var(--font-discipline-bangla), var(--font-playfair), sans-serif;
+}
