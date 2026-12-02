@@ -1,0 +1,105 @@
+"use client";
+
+import { useEffect, useMemo } from "react";
+import {
+  clamp01,
+  easeOutCubic,
+  easeOutQuart,
+  getStipple,
+  mulberry32,
+  paintStipple,
+  VIEW_H,
+  VIEW_W,
+} from "../lib/stipple";
+import type { DotFn } from "../lib/stipple";
+import { useStippleCanvas } from "../lib/useStippleCanvas";
+import { StippleSurface } from "./StippleSurface";
+import type { StippleBaseProps } from "./StippleSurface";
+
+export interface DotGatherProps extends StippleBaseProps {
+  /** Where the dots start: random cloud, from outside the frame, a burst from the middle, or rising from below. */
+  origin?: "scatter" | "edges" | "burst" | "rise";
+  /** Fraction (0–0.8) of the duration used to stagger individual dots. */
+  stagger?: number;
+  /** Draw short motion trails behind flying dots. */
+  trails?: boolean;
+  seed?: number;
+}
+
+/** Thousands of dots fly in from scattered positions and settle into the portrait. */
+export default function DotGather({
+  className,
+  color = "#171717",
+  duration = 3200,
+  loop = false,
+  hold = 1400,
+  origin = "scatter",
+  stagger = 0.45,
+  trails = true,
+  seed = 7,
+  ariaLabel,
+}: DotGatherProps) {
+  const s = getStipple();
+
+  const { sx, sy, delay } = useMemo(() => {
+    const rnd = mulberry32(seed);
+    const n = s.count;
+    const sx = new Float32Array(n);
+    const sy = new Float32Array(n);
+    const delay = new Float32Array(n);
+    for (let i = 0; i < n; i++) {
+      delay[i] = rnd();
+      if (origin === "scatter") {
+        sx[i] = -0.25 * VIEW_W + rnd() * 1.5 * VIEW_W;
+        sy[i] = -0.25 * VIEW_H + rnd() * 1.5 * VIEW_H;
+      } else if (origin === "edges") {
+        const a = rnd() * Math.PI * 2;
+        const rad = Math.max(VIEW_W, VIEW_H) * (0.85 + rnd() * 0.5);
+        sx[i] = VIEW_W / 2 + Math.cos(a) * rad;
+        sy[i] = VIEW_H / 2 + Math.sin(a) * rad;
+      } else if (origin === "burst") {
+        sx[i] = VIEW_W / 2 + (rnd() - 0.5) * 24;
+        sy[i] = VIEW_H * 0.45 + (rnd() - 0.5) * 24;
+      } else {
+        sx[i] = rnd() * VIEW_W;
+        sy[i] = VIEW_H + 40 + rnd() * VIEW_H * 0.9;
+      }
+    }
+    return { sx, sy, delay };
+  }, [s, seed, origin]);
+
+  const { canvasRef, replay } = useStippleCanvas({
+    duration,
+    loop,
+    hold,
+    draw: (ctx, time) => {
+      const total = Math.max(1, duration);
+      const travel = 1 - stagger;
+      const ease = origin === "burst" ? easeOutQuart : easeOutCubic;
+
+      const fn: DotFn = (i, o) => {
+        const p = clamp01((time / total - delay[i] * stagger) / travel);
+        const e = ease(p);
+        const hx = s.x[i];
+        const hy = s.y[i];
+        o.x = sx[i] + (hx - sx[i]) * e;
+        o.y = sy[i] + (hy - sy[i]) * e;
+        o.r = s.r[i];
+        if (trails && p > 0 && p < 1) {
+          const e2 = ease(Math.max(0, p - 0.025));
+          o.tx = sx[i] + (hx - sx[i]) * e2;
+          o.ty = sy[i] + (hy - sy[i]) * e2;
+          o.trail = true;
+        }
+        return true;
+      };
+      paintStipple(ctx, s, fn, { color, trailWidth: 0.7, trailAlpha: 0.3 });
+    },
+  });
+
+  useEffect(() => {
+    replay();
+  }, [replay, seed, origin, stagger, duration]);
+
+  return <StippleSurface ref={canvasRef} className={className} ariaLabel={ariaLabel} />;
+}

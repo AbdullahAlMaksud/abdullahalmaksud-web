@@ -1,8 +1,9 @@
+import type { ReactNode } from "react";
 import styles from "./FullScreenLoader.module.css";
 import { AnimatedPortraitMark } from "./AnimatedPortraitMark";
 
 /** Shared full-page loading state. Pass a translated label for assistive technology. */
-export function FullScreenLoader({ label }: { label?: string }) {
+export function FullScreenLoader({ label, children }: { label?: string; children?: ReactNode }) {
   return (
     <div
       className={styles.screen}
@@ -11,7 +12,7 @@ export function FullScreenLoader({ label }: { label?: string }) {
       aria-live="polite"
       aria-busy="true"
     >
-      <AnimatedPortraitMark className={styles.mark} />
+      {children ?? <AnimatedPortraitMark className={styles.mark} />}
       {label && <span className={styles.label}>{label}</span>}
     </div>
   );

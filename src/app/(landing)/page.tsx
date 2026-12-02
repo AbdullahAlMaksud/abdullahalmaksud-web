@@ -9,7 +9,7 @@ export const metadata: Metadata = buildPageMetadata({
   description: DEFAULT_DESCRIPTION,
 });
 
-const Page = () => (
+const LandingPage = () => (
   <>
     <JsonLd
       data={buildWebPageSchema({
@@ -23,4 +23,4 @@ const Page = () => (
   </>
 );
 
-export default Page;
+export default LandingPage;

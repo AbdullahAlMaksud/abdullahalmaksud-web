@@ -7,10 +7,3 @@ export function PageSkeleton() {
   const { locale } = useSite();
   return <FullScreenLoader label={locale === "bn" ? "পৃষ্ঠা লোড হচ্ছে" : "Loading page"} />;
 }
-
-export function HomeSkeleton() {
-  const { locale } = useSite();
-  return (
-    <FullScreenLoader label={locale === "bn" ? "পোর্টফোলিও লোড হচ্ছে" : "Loading portfolio"} />
-  );
-}

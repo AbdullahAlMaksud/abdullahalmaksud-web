@@ -15,6 +15,21 @@
 .screen .mark {
   width: clamp(128px, 16vw, 168px);
 }
+.stipple {
+  position: relative;
+  width: clamp(9rem, 25vw, 15rem);
+  max-width: 75dvh;
+  aspect-ratio: 702 / 798;
+}
+.stipple .placeholder {
+  position: absolute;
+  inset: 0;
+  width: 30%;
+  margin: auto;
+}
+.stipple:has(canvas[data-painted]) .placeholder {
+  visibility: hidden;
+}
 .label {
   position: absolute;
   width: 1px;
