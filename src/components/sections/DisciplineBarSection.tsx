@@ -1,20 +1,10 @@
 "use client";
 
 import React from "react";
-import localFont from "next/font/local";
 import { motion, useReducedMotion } from "framer-motion";
 import { Code2, Gauge, LayoutGrid, Lightbulb, PenLine, ShieldCheck, Workflow } from "lucide-react";
 import type { SiteAdvisoryPillar } from "@/types/site";
 import styles from "./DisciplineBarSection.module.css";
-
-const hindSiliguri = localFont({
-  src: "../../../public/font/HindSiliguri-Medium.ttf",
-  weight: "500",
-  style: "normal",
-  variable: "--font-discipline-bangla",
-  display: "swap",
-  preload: false,
-});
 
 const disciplineIcons = [LayoutGrid, ShieldCheck, Workflow, Lightbulb];
 const iconsByTitle = new Map([
@@ -41,7 +31,7 @@ export const DisciplineBarSection: React.FC<DisciplineBarSectionProps> = ({ disc
   if (disciplines.length === 0) return null;
 
   return (
-    <section className={`${hindSiliguri.variable} relative z-20 w-full bg-[#111] text-white`}>
+    <section className="relative z-20 w-full bg-[#111] text-white">
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
         <ul role="list" className="grid grid-cols-2 gap-px bg-white/10 md:grid-cols-4">
           {disciplines.slice(0, disciplineIcons.length).map((item, idx) => {

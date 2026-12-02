@@ -6,10 +6,19 @@ import { apiClient } from "@/lib/api/client";
 import { useSiteQuery } from "@/services/site";
 import type { SiteLocaleData, SupportedLocale } from "@/types/site";
 
+interface SiteAppearance {
+  font: "default" | "sans" | "serif";
+  textSize: "small" | "default" | "large";
+}
+
+const defaultAppearance: SiteAppearance = { font: "default", textSize: "default" };
+
 interface SiteContextValue {
   locale: SupportedLocale;
   localeReady: boolean;
   setLocale: (locale: SupportedLocale) => void;
+  appearance: SiteAppearance;
+  setAppearance: (appearance: SiteAppearance) => void;
   site: SiteLocaleData | null;
   isLoading: boolean;
   isError: boolean;
@@ -21,6 +30,8 @@ const SiteContext = createContext<SiteContextValue>({
   locale: "en",
   localeReady: false,
   setLocale: () => {},
+  appearance: defaultAppearance,
+  setAppearance: () => {},
   site: null,
   isLoading: true,
   isError: false,
@@ -29,10 +40,12 @@ const SiteContext = createContext<SiteContextValue>({
 });
 
 const LOCALE_STORAGE_KEY = "aam_web_locale";
+const APPEARANCE_STORAGE_KEY = "aam_web_appearance";
 
 export const SiteProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [localeReady, setLocaleReady] = useState(false);
   const [locale, setLocaleState] = useState<SupportedLocale>("en");
+  const [appearance, setAppearanceState] = useState(defaultAppearance);
 
   useEffect(() => {
     try {
@@ -40,8 +53,17 @@ export const SiteProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (saved === "bn" || saved === "en") {
         setLocaleState(saved);
       }
+
+      const storedAppearance = localStorage.getItem(APPEARANCE_STORAGE_KEY);
+      if (storedAppearance) {
+        const { font, textSize } = JSON.parse(storedAppearance) ?? {};
+        setAppearanceState({
+          font: font === "sans" || font === "serif" ? font : "default",
+          textSize: textSize === "small" || textSize === "large" ? textSize : "default",
+        });
+      }
     } catch {
-      // Ignore storage access errors
+      // Keep defaults if storage is unavailable or the stored preferences are invalid.
     } finally {
       setLocaleReady(true);
     }
@@ -55,6 +77,22 @@ export const SiteProvider: React.FC<{ children: React.ReactNode }> = ({ children
       // Ignore storage access errors
     }
   }, []);
+
+  const setAppearance = useCallback((nextAppearance: SiteAppearance) => {
+    setAppearanceState(nextAppearance);
+    try {
+      localStorage.setItem(APPEARANCE_STORAGE_KEY, JSON.stringify(nextAppearance));
+    } catch {
+      // The preferences still apply to the current session.
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!localeReady) return;
+
+    document.documentElement.dataset.siteFont = appearance.font;
+    document.documentElement.dataset.siteTextSize = appearance.textSize;
+  }, [appearance, localeReady]);
 
   const { data, isLoading, isError, error, refetch } = useSiteQuery(locale, {
     enabled: localeReady,
@@ -96,6 +134,8 @@ export const SiteProvider: React.FC<{ children: React.ReactNode }> = ({ children
         locale,
         localeReady,
         setLocale,
+        appearance,
+        setAppearance,
         site,
         isLoading: !localeReady || isLoading,
         isError,

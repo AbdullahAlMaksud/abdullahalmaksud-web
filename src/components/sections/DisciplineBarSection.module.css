@@ -1,7 +1,17 @@
 .title {
-  font-family: var(--font-playfair), var(--font-discipline-bangla), serif;
+  font-family: var(
+    --font-reading-preference,
+    var(--font-playfair),
+    var(--font-hind-siliguri),
+    serif
+  );
 }
 
 .title:lang(bn) {
-  font-family: var(--font-discipline-bangla), var(--font-playfair), sans-serif;
+  font-family: var(
+    --font-reading-preference,
+    var(--font-hind-siliguri),
+    var(--font-playfair),
+    sans-serif
+  );
 }

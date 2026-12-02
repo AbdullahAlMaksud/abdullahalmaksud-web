@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, ArrowUpRight, Search } from "lucide-react";
+import { Menu, ArrowUpRight, Search, Settings } from "lucide-react";
 import { useSite } from "@/contexts/SiteContext";
 import { GlobalSearchModal } from "@/components/interactive/GlobalSearchModal";
 import {
@@ -41,12 +41,27 @@ export const AAMonogram: React.FC<{ className?: string }> = ({ className = "h-7 
 
 export const TopHeader: React.FC = () => {
   const pathname = usePathname();
-  const { locale, setLocale, site } = useSite();
+  const { locale, site } = useSite();
   const [isSearchOpen, setIsSearchOpen] = useState(false);
 
   const nav = site?.nav;
   const siteName = site?.meta?.siteName || "Abdullah Al Maksud";
   const cvUrl = site?.meta?.cvUrl || "";
+  const settingsLabel = locale === "bn" ? "সেটিংস" : "Settings";
+  const isSettings = pathname === "/settings";
+  const settingsLink = (
+    <Link
+      href="/settings"
+      aria-label={settingsLabel}
+      aria-current={isSettings ? "page" : undefined}
+      title={settingsLabel}
+      className={`inline-flex size-8 items-center justify-center transition-colors ${
+        isSettings ? "bg-[#111] text-white" : "text-neutral-600 hover:text-[#111]"
+      }`}
+    >
+      <Settings aria-hidden="true" className="size-4" />
+    </Link>
+  );
 
   const links = [
     { href: "/", label: nav?.home || (locale === "bn" ? "হোম" : "Home") },
@@ -79,7 +94,7 @@ export const TopHeader: React.FC = () => {
           <div className="hidden items-center gap-6 md:flex">
             <nav
               aria-label="Primary Navigation"
-              className="flex items-center gap-5 font-mono text-[11px] font-medium tracking-[0.16em] uppercase lg:gap-6"
+              className="flex items-center gap-5 font-mono text-[0.6875rem] font-medium tracking-[0.16em] uppercase lg:gap-6"
             >
               {links.map((item) => {
                 const isActive =
@@ -112,22 +127,7 @@ export const TopHeader: React.FC = () => {
                 <Search className="h-4 w-4" />
               </button>
 
-              <div className="flex items-center font-mono text-[11px]">
-                {(["en", "bn"] as const).map((loc) => (
-                  <button
-                    key={loc}
-                    type="button"
-                    onClick={() => setLocale(loc)}
-                    className={`inline-flex h-7 cursor-pointer items-center justify-center px-2.5 leading-none transition-colors ${
-                      locale === loc
-                        ? "bg-[#111] font-semibold text-white"
-                        : "text-neutral-500 hover:text-[#111]"
-                    }`}
-                  >
-                    {loc === "en" ? "EN" : "বাংলা"}
-                  </button>
-                ))}
-              </div>
+              {settingsLink}
             </div>
           </div>
 
@@ -142,22 +142,7 @@ export const TopHeader: React.FC = () => {
               <Search className="h-4 w-4" />
             </button>
 
-            <div className="flex items-center font-mono text-[11px]">
-              {(["en", "bn"] as const).map((loc) => (
-                <button
-                  key={loc}
-                  type="button"
-                  onClick={() => setLocale(loc)}
-                  className={`inline-flex h-7 cursor-pointer items-center justify-center px-2.5 leading-none transition-colors ${
-                    locale === loc
-                      ? "bg-[#111] font-semibold text-white"
-                      : "text-neutral-500 hover:text-[#111]"
-                  }`}
-                >
-                  {loc === "en" ? "EN" : "বাংলা"}
-                </button>
-              ))}
-            </div>
+            {settingsLink}
 
             <Sheet>
               <SheetTrigger asChild>

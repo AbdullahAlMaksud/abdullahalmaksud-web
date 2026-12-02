@@ -102,6 +102,15 @@ const playfairDisplay = localFont({
   display: "swap",
 });
 
+const hindSiliguri = localFont({
+  src: "../../public/font/HindSiliguri-Medium.ttf",
+  weight: "500",
+  style: "normal",
+  variable: "--font-hind-siliguri",
+  display: "swap",
+  preload: false,
+});
+
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
@@ -161,7 +170,7 @@ const RootLayout = ({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${purno.variable} ${inter.variable} ${newsreader.variable} ${jetbrainsMono.variable} ${playfairDisplay.variable} scroll-smooth antialiased`}
+      className={`${purno.variable} ${inter.variable} ${newsreader.variable} ${jetbrainsMono.variable} ${playfairDisplay.variable} ${hindSiliguri.variable} scroll-smooth antialiased`}
     >
       <body className="min-h-screen bg-[#F7F7F5] font-sans text-black selection:bg-black selection:text-white">
         <JsonLd data={[buildPersonSchema(), buildWebsiteSchema()]} />

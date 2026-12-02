@@ -66,6 +66,36 @@ html[lang="bn"] {
   --font-active-display: var(--font-purno-face), var(--font-playfair), Georgia, serif;
 }
 
+html[data-site-font="sans"] {
+  --font-reading-preference: var(--font-inter), var(--font-hind-siliguri), system-ui, sans-serif;
+}
+
+html[lang="bn"][data-site-font="sans"] {
+  --font-reading-preference: var(--font-hind-siliguri), var(--font-inter), system-ui, sans-serif;
+}
+
+html[data-site-font="serif"] {
+  --font-reading-preference: var(--font-newsreader), var(--font-purno-face), Georgia, serif;
+}
+
+html[lang="bn"][data-site-font="serif"] {
+  --font-reading-preference: var(--font-purno-face), var(--font-newsreader), Georgia, serif;
+}
+
+html:is([data-site-font="sans"], [data-site-font="serif"]) {
+  --font-active-sans: var(--font-reading-preference);
+  --font-active-serif: var(--font-reading-preference);
+  --font-active-display: var(--font-reading-preference);
+}
+
+html[data-site-text-size="small"] {
+  font-size: 93.75%;
+}
+
+html[data-site-text-size="large"] {
+  font-size: 112.5%;
+}
+
 @theme inline {
   --font-purno: var(--font-purno-face), system-ui, -apple-system, sans-serif;
   --font-sans: var(--font-active-sans);
