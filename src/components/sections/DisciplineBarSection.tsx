@@ -31,7 +31,7 @@ export const DisciplineBarSection: React.FC<DisciplineBarSectionProps> = ({ disc
   if (disciplines.length === 0) return null;
 
   return (
-    <section className="relative z-20 w-full bg-[#111] text-white">
+    <section className="relative z-20 mt-16 w-full bg-[#111] text-white sm:mt-24">
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
         <ul role="list" className="grid grid-cols-2 gap-px bg-white/10 md:grid-cols-4">
           {disciplines.slice(0, disciplineIcons.length).map((item, idx) => {

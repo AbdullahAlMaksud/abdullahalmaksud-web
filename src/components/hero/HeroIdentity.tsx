@@ -23,6 +23,10 @@ const MotionLineFill = dynamic(
   }
 );
 
+const MagnetDots = dynamic(() => import("@/components/common/stipple/components/MagnetDots"), {
+  ssr: false,
+});
+
 interface HeroIdentityProps {
   name: string;
   firstNameLine: string;
@@ -64,6 +68,7 @@ export const HeroIdentity: React.FC<HeroIdentityProps> = ({
 
   const [visualKey, setVisualKey] = useState<string>("portrait");
   const [isVisualAnimating, setIsVisualAnimating] = useState(false);
+  const [portraitReady, setPortraitReady] = useState(false);
 
   // Wait at least 5 full seconds AFTER the image finishes appearing before advancing
   useEffect(() => {
@@ -295,14 +300,19 @@ export const HeroIdentity: React.FC<HeroIdentityProps> = ({
                     sizes="(max-width: 1024px) 100vw, 440px"
                     className={`${styles.fallback} object-contain object-bottom`}
                   />
-                  {/* Fill portrait rows from the right once, then keep the final frame.
-                      loop={false} prevents replay while this banner stays mounted. */}
-                  <MotionLineFill
-                    direction="right"
-                    loop={false}
-                    ariaLabel={name}
-                    className={styles.canvas}
-                  />
+                  {/* Play Motion Line Fill once, then hand the finished portrait to
+                      the magnet simulation. Hover repels dots, click/tap adds a ripple. */}
+                  {portraitReady ? (
+                    <MagnetDots intro={false} ariaLabel={name} className={styles.canvas} />
+                  ) : (
+                    <MotionLineFill
+                      direction="right"
+                      loop={false}
+                      onComplete={() => setPortraitReady(true)}
+                      ariaLabel={name}
+                      className={styles.canvas}
+                    />
+                  )}
                 </div>
               </div>
             ) : (

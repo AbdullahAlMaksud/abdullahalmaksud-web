@@ -22,6 +22,7 @@ export interface UseStippleCanvasOptions {
   hold?: number;
   continuous?: boolean;
   fullscreen?: boolean;
+  onComplete?: () => void;
 }
 
 /**
@@ -36,15 +37,16 @@ export function useStippleCanvas({
   hold = 1200,
   continuous = false,
   fullscreen = false,
+  onComplete,
 }: UseStippleCanvasOptions) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const drawRef = useRef(draw);
-  const optsRef = useRef({ duration, loop, hold, continuous });
+  const optsRef = useRef({ duration, loop, hold, continuous, onComplete });
 
   useEffect(() => {
     drawRef.current = draw;
-    optsRef.current = { duration, loop, hold, continuous };
-  }, [draw, duration, loop, hold, continuous]);
+    optsRef.current = { duration, loop, hold, continuous, onComplete };
+  }, [draw, duration, loop, hold, continuous, onComplete]);
 
   const startRef = useRef(0);
   const rafRef = useRef(0);
@@ -115,6 +117,7 @@ export function useStippleCanvas({
     const tick = (now: number) => {
       if (disposed) return;
       const done = render(now);
+      if (done) optsRef.current.onComplete?.();
       if (done || !visibleRef.current) {
         running = false;
         return;

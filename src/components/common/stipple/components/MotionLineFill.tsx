@@ -15,6 +15,7 @@ export interface MotionLineFillProps extends StippleBaseProps {
   /** Length of the speed-line trails. 0 turns them off. */
   trailLength?: number;
   seed?: number;
+  onComplete?: () => void;
 }
 
 const ROW_GAP = 3.8;
@@ -34,6 +35,7 @@ export default function MotionLineFill({
   trailLength = 1,
   seed = 3,
   ariaLabel,
+  onComplete,
 }: MotionLineFillProps) {
   const s = getStipple();
 
@@ -64,6 +66,7 @@ export default function MotionLineFill({
     duration,
     loop,
     hold,
+    onComplete,
     draw: (ctx, time) => {
       const total = Math.max(1, duration);
       const travel = 0.35;
