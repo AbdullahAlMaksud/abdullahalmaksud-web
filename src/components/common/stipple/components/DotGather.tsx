@@ -24,6 +24,8 @@ export interface DotGatherProps extends StippleBaseProps {
   /** Draw short motion trails behind flying dots. */
   trails?: boolean;
   seed?: number;
+  fullscreen?: boolean;
+  alternateOrigins?: boolean;
 }
 
 /** Thousands of dots fly in from scattered positions and settle into the portrait. */
@@ -38,6 +40,8 @@ export default function DotGather({
   trails = true,
   seed = 7,
   ariaLabel,
+  fullscreen = false,
+  alternateOrigins = false,
 }: DotGatherProps) {
   const s = getStipple();
 
@@ -72,23 +76,46 @@ export default function DotGather({
     duration,
     loop,
     hold,
-    draw: (ctx, time) => {
+    fullscreen,
+    draw: (ctx, time, frame) => {
       const total = Math.max(1, duration);
       const travel = 1 - stagger;
-      const ease = origin === "burst" ? easeOutQuart : easeOutCubic;
+      const currentOrigin = alternateOrigins
+        ? frame.cycle % 2 === 0
+          ? "scatter"
+          : "burst"
+        : origin;
+      const ease = currentOrigin === "burst" ? easeOutQuart : easeOutCubic;
+      if (canvasRef.current && canvasRef.current.dataset.origin !== currentOrigin) {
+        canvasRef.current.dataset.origin = currentOrigin;
+      }
 
       const fn: DotFn = (i, o) => {
         const p = clamp01((time / total - delay[i] * stagger) / travel);
         const e = ease(p);
         const hx = s.x[i];
         const hy = s.y[i];
-        o.x = sx[i] + (hx - sx[i]) * e;
-        o.y = sy[i] + (hy - sy[i]) * e;
+        // Fullscreen scatter starts span the viewport, beyond the portrait's bounds.
+        // Alternate with a centre burst on every other loading cycle.
+        const startX =
+          currentOrigin === "burst"
+            ? VIEW_W / 2
+            : fullscreen
+              ? frame.left + ((sx[i] / VIEW_W + 0.25) / 1.5) * frame.width
+              : sx[i];
+        const startY =
+          currentOrigin === "burst"
+            ? VIEW_H * 0.45
+            : fullscreen
+              ? frame.top + ((sy[i] / VIEW_H + 0.25) / 1.5) * frame.height
+              : sy[i];
+        o.x = startX + (hx - startX) * e;
+        o.y = startY + (hy - startY) * e;
         o.r = s.r[i];
         if (trails && p > 0 && p < 1) {
           const e2 = ease(Math.max(0, p - 0.025));
-          o.tx = sx[i] + (hx - sx[i]) * e2;
-          o.ty = sy[i] + (hy - sy[i]) * e2;
+          o.tx = startX + (hx - startX) * e2;
+          o.ty = startY + (hy - startY) * e2;
           o.trail = true;
         }
         return true;
@@ -101,5 +128,16 @@ export default function DotGather({
     replay();
   }, [replay, seed, origin, stagger, duration]);
 
-  return <StippleSurface ref={canvasRef} className={className} ariaLabel={ariaLabel} />;
+  return (
+    <StippleSurface
+      ref={canvasRef}
+      className={className}
+      ariaLabel={ariaLabel}
+      style={
+        fullscreen
+          ? { position: "absolute", inset: 0, width: "100%", height: "100%", aspectRatio: "auto" }
+          : undefined
+      }
+    />
+  );
 }

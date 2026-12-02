@@ -15,10 +15,10 @@ export function HomeSkeleton() {
     <FullScreenLoader label={locale === "bn" ? "পোর্টফোলিও লোড হচ্ছে" : "Loading portfolio"}>
       <div className={styles.stipple} aria-hidden="true">
         <AnimatedBrandMark animated={false} className={styles.placeholder} />
-        {/* Render HomeSkeleton while the landing data is pending. To preview it, open /
-            with network throttling. Change origin or duration here to tune the visual;
-            the animation never delays the transition to the page. */}
-        <DotGather origin="scatter" duration={1200} trails={false} />
+        {/* Show HomeSkeleton while landing data loads. Preview / with network throttling.
+            fullscreen makes the canvas cover the viewport. alternateOrigins loops
+            scatter and centre-burst gathering until the page data is ready. */}
+        <DotGather fullscreen alternateOrigins loop duration={2200} hold={700} trails={false} />
       </div>
     </FullScreenLoader>
   );

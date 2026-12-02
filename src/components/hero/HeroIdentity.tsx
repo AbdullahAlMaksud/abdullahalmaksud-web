@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import Image from "next/image";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useReducedMotion } from "framer-motion";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
@@ -13,6 +14,11 @@ import {
 } from "@/components/hero/ParticleImageTransition";
 import { resolveAssetUrl } from "@/lib/asset-url";
 import type { HeroPromoSlide } from "@/types/site";
+import styles from "./HeroIdentity.module.css";
+
+const MagnetDots = dynamic(() => import("@/components/common/stipple/components/MagnetDots"), {
+  ssr: false,
+});
 
 interface HeroIdentityProps {
   name: string;
@@ -34,7 +40,6 @@ export const HeroIdentity: React.FC<HeroIdentityProps> = ({
   lastNameLine,
   role,
   tagline,
-  portraitUrl = "/images/portrait.png",
   primaryCtaLabel,
   cvUrl,
   cvLabel,
@@ -80,7 +85,7 @@ export const HeroIdentity: React.FC<HeroIdentityProps> = ({
       if (index === 0) {
         return {
           key: "portrait",
-          src: resolveAssetUrl(portraitUrl) || "/images/portrait.png",
+          src: "/images/brand/face-loader.svg",
           mode: "portrait",
         };
       }
@@ -95,7 +100,7 @@ export const HeroIdentity: React.FC<HeroIdentityProps> = ({
         mode: promo?.is3DBook !== false ? "book" : "flat",
       };
     },
-    [portraitUrl, validSlides]
+    [validSlides]
   );
 
   const targetSlide = useMemo(
@@ -288,15 +293,18 @@ export const HeroIdentity: React.FC<HeroIdentityProps> = ({
                   </span>
                 </div>
 
-                <div className="relative z-10 h-full w-full max-w-[420px]">
+                <div className={`${styles.portrait} relative z-10 h-full w-full max-w-[420px]`}>
                   <Image
-                    src={resolveAssetUrl(portraitUrl)}
+                    src="/images/brand/face-loader.svg"
                     alt={name}
                     fill
                     priority
                     sizes="(max-width: 1024px) 100vw, 440px"
-                    className="object-contain object-bottom contrast-110 grayscale"
+                    className={`${styles.fallback} object-contain object-bottom`}
                   />
+                  {/* Pointer movement repels dots, click/tap adds a burst, then the
+                      spring simulation returns every dot to its portrait position. */}
+                  <MagnetDots ariaLabel={name} className={styles.canvas} />
                 </div>
               </div>
             ) : (

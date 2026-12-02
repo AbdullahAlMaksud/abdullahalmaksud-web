@@ -3,13 +3,25 @@
 import { useCallback, useEffect, useRef } from "react";
 import { VIEW_H, VIEW_W } from "./stipple";
 
+export interface FrameInfo {
+  dt: number;
+  reducedMotion: boolean;
+  cycle: number;
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+}
+
 export interface UseStippleCanvasOptions {
-  draw: (ctx: CanvasRenderingContext2D, time: number) => void;
+  draw: (ctx: CanvasRenderingContext2D, time: number, frame: FrameInfo) => void;
   /** Length of one animation pass in ms. */
   duration: number;
   loop?: boolean;
   /** Pause on the finished frame before restarting (ms). */
   hold?: number;
+  continuous?: boolean;
+  fullscreen?: boolean;
 }
 
 /**
@@ -22,15 +34,17 @@ export function useStippleCanvas({
   duration,
   loop = false,
   hold = 1200,
+  continuous = false,
+  fullscreen = false,
 }: UseStippleCanvasOptions) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const drawRef = useRef(draw);
-  const optsRef = useRef({ duration, loop, hold });
+  const optsRef = useRef({ duration, loop, hold, continuous });
 
   useEffect(() => {
     drawRef.current = draw;
-    optsRef.current = { duration, loop, hold };
-  }, [draw, duration, loop, hold]);
+    optsRef.current = { duration, loop, hold, continuous };
+  }, [draw, duration, loop, hold, continuous]);
 
   const startRef = useRef(0);
   const rafRef = useRef(0);
@@ -51,13 +65,15 @@ export function useStippleCanvas({
     const reduceQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
     let running = false;
     let disposed = false;
+    let lastFrame = performance.now();
 
     const resize = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
       const w = canvas.clientWidth;
       if (w === 0) return;
       const pxW = Math.round(w * dpr);
-      const pxH = Math.round(((w * VIEW_H) / VIEW_W) * dpr);
+      const height = canvas.clientHeight;
+      const pxH = Math.round(height * dpr);
       if (canvas.width !== pxW || canvas.height !== pxH) {
         canvas.width = pxW;
         canvas.height = pxH;
@@ -65,18 +81,35 @@ export function useStippleCanvas({
     };
 
     const render = (now: number) => {
-      const { duration: d, loop: l, hold: h } = optsRef.current;
+      const { duration: d, loop: l, hold: h, continuous: c } = optsRef.current;
       const reduced = reduceQuery.matches;
       const elapsed = Math.max(now - startRef.current, 0);
-      const time = reduced ? d : Math.min(l ? elapsed % (d + h) : elapsed, d);
+      const time = reduced ? d : c ? elapsed : Math.min(l ? elapsed % (d + h) : elapsed, d);
 
-      const sx = canvas.width / VIEW_W;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+      const portraitWidth = fullscreen
+        ? Math.min(canvas.clientWidth * 0.65, 320, canvas.clientHeight * 0.5)
+        : canvas.clientWidth;
+      const sx = fullscreen
+        ? (portraitWidth / VIEW_W) * dpr
+        : Math.min(canvas.width / VIEW_W, canvas.height / VIEW_H);
+      const offsetX = (canvas.width - VIEW_W * sx) / 2;
+      const offsetY = (canvas.height - VIEW_H * sx) / 2;
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.setTransform(sx, 0, 0, sx, 0, 0);
-      drawRef.current(ctx, time);
+      ctx.setTransform(sx, 0, 0, sx, offsetX, offsetY);
+      drawRef.current(ctx, time, {
+        dt: Math.min(Math.max(now - lastFrame, 0), 48),
+        reducedMotion: reduced,
+        cycle: l ? Math.floor(elapsed / (d + h)) : 0,
+        left: -offsetX / sx,
+        top: -offsetY / sx,
+        width: canvas.width / sx,
+        height: canvas.height / sx,
+      });
+      lastFrame = now;
       if (!canvas.dataset.painted) canvas.dataset.painted = "true";
-      return reduced || (!l && elapsed >= d);
+      return reduced || (!c && !l && elapsed >= d);
     };
 
     const tick = (now: number) => {
@@ -136,7 +169,7 @@ export function useStippleCanvas({
       io.disconnect();
       reduceQuery.removeEventListener("change", onMotionChange);
     };
-  }, [replay]);
+  }, [replay, fullscreen]);
 
   return { canvasRef, replay };
 }
