@@ -127,13 +127,6 @@ export const metadata: Metadata = {
       "max-snippet": -1,
     },
   },
-  icons: {
-    icon: [
-      { url: "/icons/brand-logo.svg", type: "image/svg+xml" },
-      { url: "/icons/brand-logo.png", type: "image/png" },
-    ],
-    apple: "/icons/brand-logo.png",
-  },
   openGraph: {
     title: DEFAULT_TITLE,
     description: DEFAULT_DESCRIPTION,
