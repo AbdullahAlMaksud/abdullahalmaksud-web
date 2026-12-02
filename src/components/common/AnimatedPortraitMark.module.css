@@ -3,56 +3,27 @@
   display: block;
   aspect-ratio: 702 / 798;
   flex-shrink: 0;
-  animation: breathe 2.8s ease-in-out 2.2s infinite;
 }
-
-.tile {
-  position: absolute;
+.particles {
+  position: fixed;
   inset: 0;
-  background: url("/images/brand/face-loader.svg") center / 100% 100% no-repeat;
-  animation:
-    assemble 1.7s cubic-bezier(0.22, 1, 0.36, 1) var(--delay) both,
-    hideTiles 0s 2s forwards;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
 }
-
-/* A single image replaces the tiles once assembled, avoiding fractional clip seams. */
-.portrait::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: url("/images/brand/face-loader.svg") center / 100% 100% no-repeat;
-  animation: showPortrait 0s 2s both;
+.image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
 }
-
-@keyframes hideTiles {
-  to {
-    opacity: 0;
-  }
+.portrait[data-phase="complete"] .particles {
+  display: none;
 }
-
-@keyframes showPortrait {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
+.portrait[data-phase="complete"] .image {
+  opacity: 1;
+  animation: breathe 2.8s ease-in-out infinite;
 }
-
-@keyframes assemble {
-  from {
-    opacity: 0;
-    transform: translate3d(var(--from-x), var(--from-y), 0) scale(0.8);
-  }
-  30% {
-    opacity: 0.8;
-  }
-  to {
-    opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-}
-
 @keyframes breathe {
   0%,
   100% {
@@ -62,14 +33,12 @@
     opacity: 0.5;
   }
 }
-
 @media (prefers-reduced-motion: reduce) {
-  .portrait,
-  .tile,
-  .portrait::after {
-    animation: none;
-  }
-  .tile {
+  .particles {
     display: none;
+  }
+  .image {
+    opacity: 1;
+    animation: none !important;
   }
 }
