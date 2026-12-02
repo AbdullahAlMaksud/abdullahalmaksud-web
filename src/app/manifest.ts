@@ -11,12 +11,17 @@ const manifest = (): MetadataRoute.Manifest => ({
   theme_color: "#111111",
   icons: [
     {
-      src: "/icons/brand-logo.svg",
+      src: "/icon.svg",
       sizes: "any",
       type: "image/svg+xml",
     },
     {
-      src: "/icons/brand-logo.png",
+      src: "/icons/portrait-icon-192.png",
+      sizes: "192x192",
+      type: "image/png",
+    },
+    {
+      src: "/icons/portrait-icon-512.png",
       sizes: "512x512",
       type: "image/png",
     },
