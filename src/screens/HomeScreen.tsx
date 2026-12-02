@@ -18,7 +18,7 @@ import {
 import { Footer } from "@/components/layout/Footer";
 import { ContactEmailModal } from "@/components/interactive/ContactEmailModal";
 import { NetworkErrorView } from "@/components/common/NetworkErrorView";
-import { HomeSkeleton } from "@/components/common/HomeSkeleton";
+import { HomeEntrance } from "@/components/common/HomeEntrance";
 import { PORTFOLIO_DATA } from "@/data/portfolio-data";
 import { useSite } from "@/contexts/SiteContext";
 import { useCaseStudiesQuery } from "@/services/case-study";
@@ -227,7 +227,7 @@ export const HomeScreen = () => {
   }
 
   if (isInitialLoading || !site) {
-    return <HomeSkeleton />;
+    return <HomeEntrance key={locale} ready={false} />;
   }
 
   const caseStudyTitle =
@@ -241,76 +241,81 @@ export const HomeScreen = () => {
   const viewAllLabel = locale === "bn" ? "সব দেখুন" : "View All";
 
   return (
-    <div className="min-h-screen w-full bg-[#F7F7F5] text-[#111]">
-      <TopHeader />
+    <HomeEntrance key={locale} ready>
+      <div className="min-h-screen w-full bg-[#F7F7F5] text-[#111]">
+        <TopHeader />
 
-      <main>
-        <HeroIdentity
-          name={site.identity.name}
-          firstNameLine={site.identity.firstNameLine}
-          lastNameLine={site.identity.lastNameLine}
-          role={site.identity.role}
-          tagline={site.identity.tagline}
-          portraitUrl={site.identity.portraitUrl || "/images/portrait.png"}
-          primaryCtaLabel={site.advisory.primaryCta}
-          cvUrl={site.meta.cvUrl || ""}
-          cvLabel={site.nav.downloadCv}
-          heroSlides={site.identity.heroSlides}
-          heroTransitionSeconds={site.identity.heroTransitionSeconds}
+        <main>
+          <HeroIdentity
+            name={site.identity.name}
+            firstNameLine={site.identity.firstNameLine}
+            lastNameLine={site.identity.lastNameLine}
+            role={site.identity.role}
+            tagline={site.identity.tagline}
+            portraitUrl={site.identity.portraitUrl || "/images/portrait.png"}
+            primaryCtaLabel={site.advisory.primaryCta}
+            cvUrl={site.meta.cvUrl || ""}
+            cvLabel={site.nav.downloadCv}
+            heroSlides={site.identity.heroSlides}
+            heroTransitionSeconds={site.identity.heroTransitionSeconds}
+          />
+
+          {/* Distinct Editorial Journal Blog Section */}
+
+          <DisciplineBarSection disciplines={site.advisory.pillars} />
+          {/* Projects */}
+          {limits.projects > 0 && (
+            <ProjectsInvolvementSection
+              id="design"
+              locale={locale}
+              title={site.sections.projectsTitle}
+              viewAllHref="/projects"
+              viewAllLabel={viewAllLabel}
+              projects={projectList}
+            />
+          )}
+          {/* Case Study & Technical Writing */}
+          {limits["case-studies"] > 0 && (
+            <DesignSystemsSection
+              id="work"
+              title={caseStudyTitle}
+              viewAllHref="/case-studies"
+              viewAllLabel={viewAllLabel}
+              modules={caseStudyModules}
+            />
+          )}
+          <AboutFlowBlock advisory={site.advisory} learnMoreLabel={site.nav.about} />
+          {limits.blogs > 0 && (
+            <BlogsSection
+              title={blogsTitle}
+              subtitle={blogSubtitle}
+              readArticleLabel={site.sections.writingModalLabel}
+              viewAllWritingsLabel={viewAllLabel}
+              items={dynamicBlogs}
+            />
+          )}
+
+          {/* Full-width 300px Minimal Book Banner Ad */}
+          {/* <BookBannerAd book={dynamicBooks[0]} ctaLabel={site.sections.viewBookDetails} /> */}
+
+          <StrategicAdvisorySection
+            advisory={site.advisory}
+            email={site.contact.email}
+            onOpenBriefModal={() => setIsContactModalOpen(true)}
+          />
+        </main>
+
+        <Footer
+          copyright={site.footer.copyright}
+          rights={site.footer.rights}
+          socials={site.footer.socials}
         />
 
-        {/* Distinct Editorial Journal Blog Section */}
-
-        <DisciplineBarSection disciplines={site.advisory.pillars} />
-        {/* Projects */}
-        {limits.projects > 0 && (
-          <ProjectsInvolvementSection
-            id="design"
-            locale={locale}
-            title={site.sections.projectsTitle}
-            viewAllHref="/projects"
-            viewAllLabel={viewAllLabel}
-            projects={projectList}
-          />
-        )}
-        {/* Case Study & Technical Writing */}
-        {limits["case-studies"] > 0 && (
-          <DesignSystemsSection
-            id="work"
-            title={caseStudyTitle}
-            viewAllHref="/case-studies"
-            viewAllLabel={viewAllLabel}
-            modules={caseStudyModules}
-          />
-        )}
-        <AboutFlowBlock advisory={site.advisory} learnMoreLabel={site.nav.about} />
-        {limits.blogs > 0 && (
-          <BlogsSection
-            title={blogsTitle}
-            subtitle={blogSubtitle}
-            readArticleLabel={site.sections.writingModalLabel}
-            viewAllWritingsLabel={viewAllLabel}
-            items={dynamicBlogs}
-          />
-        )}
-
-        {/* Full-width 300px Minimal Book Banner Ad */}
-        {/* <BookBannerAd book={dynamicBooks[0]} ctaLabel={site.sections.viewBookDetails} /> */}
-
-        <StrategicAdvisorySection
-          advisory={site.advisory}
-          email={site.contact.email}
-          onOpenBriefModal={() => setIsContactModalOpen(true)}
+        <ContactEmailModal
+          isOpen={isContactModalOpen}
+          onClose={() => setIsContactModalOpen(false)}
         />
-      </main>
-
-      <Footer
-        copyright={site.footer.copyright}
-        rights={site.footer.rights}
-        socials={site.footer.socials}
-      />
-
-      <ContactEmailModal isOpen={isContactModalOpen} onClose={() => setIsContactModalOpen(false)} />
-    </div>
+      </div>
+    </HomeEntrance>
   );
 };

@@ -23,6 +23,7 @@ export interface UseStippleCanvasOptions {
   continuous?: boolean;
   fullscreen?: boolean;
   onComplete?: () => void;
+  finishCurrentCycle?: boolean;
 }
 
 /**
@@ -38,25 +39,32 @@ export function useStippleCanvas({
   continuous = false,
   fullscreen = false,
   onComplete,
+  finishCurrentCycle = false,
 }: UseStippleCanvasOptions) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const drawRef = useRef(draw);
-  const optsRef = useRef({ duration, loop, hold, continuous, onComplete });
+  const optsRef = useRef({ duration, loop, hold, continuous, onComplete, finishCurrentCycle });
 
   useEffect(() => {
     drawRef.current = draw;
-    optsRef.current = { duration, loop, hold, continuous, onComplete };
-  }, [draw, duration, loop, hold, continuous, onComplete]);
+    optsRef.current = { duration, loop, hold, continuous, onComplete, finishCurrentCycle };
+  }, [draw, duration, loop, hold, continuous, onComplete, finishCurrentCycle]);
 
   const startRef = useRef(0);
   const rafRef = useRef(0);
   const visibleRef = useRef(true);
   const kickRef = useRef<() => void>(() => {});
+  const completedRef = useRef(false);
 
   const replay = useCallback(() => {
     startRef.current = performance.now();
+    completedRef.current = false;
     kickRef.current();
   }, []);
+
+  useEffect(() => {
+    if (finishCurrentCycle) kickRef.current();
+  }, [finishCurrentCycle]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -68,6 +76,7 @@ export function useStippleCanvas({
     let running = false;
     let disposed = false;
     let lastFrame = performance.now();
+    let settledCycle: number | null = null;
 
     const resize = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
@@ -83,10 +92,22 @@ export function useStippleCanvas({
     };
 
     const render = (now: number) => {
-      const { duration: d, loop: l, hold: h, continuous: c } = optsRef.current;
+      const {
+        duration: d,
+        loop: l,
+        hold: h,
+        continuous: c,
+        finishCurrentCycle: finish,
+      } = optsRef.current;
       const reduced = reduceQuery.matches;
       const elapsed = Math.max(now - startRef.current, 0);
-      const time = reduced ? d : c ? elapsed : Math.min(l ? elapsed % (d + h) : elapsed, d);
+      let time = reduced ? d : c ? elapsed : Math.min(l ? elapsed % (d + h) : elapsed, d);
+      let cycle = l ? Math.floor(elapsed / (d + h)) : 0;
+      if (finish && (settledCycle !== null || time >= d)) {
+        settledCycle ??= cycle;
+        cycle = settledCycle;
+        time = d;
+      }
 
       const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
       const portraitWidth = fullscreen
@@ -103,7 +124,7 @@ export function useStippleCanvas({
       drawRef.current(ctx, time, {
         dt: Math.min(Math.max(now - lastFrame, 0), 48),
         reducedMotion: reduced,
-        cycle: l ? Math.floor(elapsed / (d + h)) : 0,
+        cycle,
         left: -offsetX / sx,
         top: -offsetY / sx,
         width: canvas.width / sx,
@@ -111,13 +132,16 @@ export function useStippleCanvas({
       });
       lastFrame = now;
       if (!canvas.dataset.painted) canvas.dataset.painted = "true";
-      return reduced || (!c && !l && elapsed >= d);
+      return reduced || (!c && ((!l && elapsed >= d) || (l && finish && time >= d)));
     };
 
     const tick = (now: number) => {
       if (disposed) return;
       const done = render(now);
-      if (done) optsRef.current.onComplete?.();
+      if (done && !completedRef.current) {
+        completedRef.current = true;
+        optsRef.current.onComplete?.();
+      }
       if (done || !visibleRef.current) {
         running = false;
         return;

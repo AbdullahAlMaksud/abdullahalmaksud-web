@@ -19,6 +19,11 @@
   position: absolute;
   inset: 0;
 }
+@media (prefers-reduced-motion: reduce) {
+  .stipple {
+    transition: none !important;
+  }
+}
 .label {
   position: absolute;
   width: 1px;

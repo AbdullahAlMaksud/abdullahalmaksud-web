@@ -26,6 +26,8 @@ export interface DotGatherProps extends StippleBaseProps {
   seed?: number;
   fullscreen?: boolean;
   alternateOrigins?: boolean;
+  finishCurrentCycle?: boolean;
+  onComplete?: () => void;
 }
 
 /** Thousands of dots fly in from scattered positions and settle into the portrait. */
@@ -42,6 +44,8 @@ export default function DotGather({
   ariaLabel,
   fullscreen = false,
   alternateOrigins = false,
+  finishCurrentCycle = false,
+  onComplete,
 }: DotGatherProps) {
   const s = getStipple();
 
@@ -77,6 +81,8 @@ export default function DotGather({
     loop,
     hold,
     fullscreen,
+    finishCurrentCycle,
+    onComplete,
     draw: (ctx, time, frame) => {
       const total = Math.max(1, duration);
       const travel = 1 - stagger;

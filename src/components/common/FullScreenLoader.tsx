@@ -1,12 +1,21 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import styles from "./FullScreenLoader.module.css";
 import { AnimatedPortraitMark } from "./AnimatedPortraitMark";
 
 /** Shared full-page loading state. Pass a translated label for assistive technology. */
-export function FullScreenLoader({ label, children }: { label?: string; children?: ReactNode }) {
+export function FullScreenLoader({
+  label,
+  children,
+  style,
+}: {
+  label?: string;
+  children?: ReactNode;
+  style?: CSSProperties;
+}) {
   return (
     <div
       className={styles.screen}
+      style={style}
       role="status"
       aria-label={label}
       aria-live="polite"
