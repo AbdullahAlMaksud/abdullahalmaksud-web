@@ -231,7 +231,8 @@ export const HomeScreen = () => {
   }
 
   const caseStudyTitle =
-    locale === "bn" ? "কেস স্টাডি ও টেকনিক্যাল রাইটিং" : "Case Study & Technical Writing";
+    site.sections.caseStudiesTitle ||
+    (locale === "bn" ? "কেস স্টাডি ও টেকনিক্যাল রাইটিং" : "Case Study & Technical Writing");
   const blogsTitle = locale === "bn" ? "ব্লগ" : "Blog";
   const blogSubtitle =
     locale === "bn"
