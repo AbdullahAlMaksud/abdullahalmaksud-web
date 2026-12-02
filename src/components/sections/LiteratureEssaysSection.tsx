@@ -8,6 +8,7 @@ import { motion } from "framer-motion";
 import { RevealBlock, ParallaxBox } from "@/components/motion/ScrollReveal";
 import { resolveAssetUrl } from "@/lib/asset-url";
 import type { EssayPublication } from "@/types/portfolio";
+import { ContentEmptyState } from "@/components/content/ContentEmptyState";
 
 export interface BookCoverItem {
   id: string;
@@ -216,8 +217,6 @@ export const BlogsSection: React.FC<BlogsSectionProps> = ({
   viewAllWritingsLabel = "View All",
   items,
 }) => {
-  if (items.length === 0) return null;
-
   const [leadPost, ...restPosts] = items;
 
   return (
@@ -241,17 +240,21 @@ export const BlogsSection: React.FC<BlogsSectionProps> = ({
 
           {/* Right: 1 Large Featured Card + 4 Compact Cards (2x2 grid) */}
           <div className="space-y-4 lg:col-span-10">
-            <ParallaxBox offset={10} className="space-y-4">
-              {leadPost && <BlogSplitCard item={leadPost} idx={0} isFeatured />}
+            {items.length ? (
+              <ParallaxBox offset={10} className="space-y-4">
+                {leadPost && <BlogSplitCard item={leadPost} idx={0} isFeatured />}
 
-              {restPosts.length > 0 && (
-                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                  {restPosts.slice(0, 4).map((item, idx) => (
-                    <BlogSplitCard key={item.id} item={item} idx={idx + 1} />
-                  ))}
-                </div>
-              )}
-            </ParallaxBox>
+                {restPosts.length > 0 && (
+                  <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                    {restPosts.slice(0, 4).map((item, idx) => (
+                      <BlogSplitCard key={item.id} item={item} idx={idx + 1} />
+                    ))}
+                  </div>
+                )}
+              </ParallaxBox>
+            ) : (
+              <ContentEmptyState kind="blogs" />
+            )}
           </div>
         </div>
       </div>

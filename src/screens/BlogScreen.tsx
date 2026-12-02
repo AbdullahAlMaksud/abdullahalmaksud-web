@@ -22,6 +22,7 @@ import { useBlogs } from "@/lib/hooks/useBlogs";
 import { useSite } from "@/contexts/SiteContext";
 import { resolveAssetUrl } from "@/lib/asset-url";
 import type { BlogPost } from "@/types/blog";
+import { ContentEmptyState } from "@/components/content/ContentEmptyState";
 
 /* ─────────────────────────────────────────────
    Featured Hero Post — big cover + text overlay
@@ -271,7 +272,9 @@ export const BlogScreen = () => {
 
         {/* Posts List */}
         <section className="mx-auto min-h-[300px] max-w-6xl px-5 py-12 sm:px-8">
-          {filteredAndSortedPosts.length === 0 ? (
+          {posts.length === 0 ? (
+            <ContentEmptyState kind="blogs" />
+          ) : filteredAndSortedPosts.length === 0 ? (
             <div className="space-y-3 py-12 text-center">
               <p className="font-sans text-base font-bold text-black uppercase">
                 {site.ui.emptyBlogsTitle}

@@ -9,6 +9,7 @@ import type { Project } from "@/services/project";
 import type { SupportedLocale } from "@/types/site";
 import styles from "./ProjectsInvolvementSection.module.css";
 import { SectionHeading } from "./SectionHeading";
+import { ContentEmptyState } from "@/components/content/ContentEmptyState";
 
 interface ProjectsInvolvementSectionProps {
   id?: string;
@@ -120,8 +121,6 @@ export const ProjectsInvolvementSection: React.FC<ProjectsInvolvementSectionProp
   viewAllLabel,
   projects,
 }) => {
-  if (projects.length === 0) return null;
-
   return (
     <section id={id} className={styles.section} aria-labelledby={`${id}-title`}>
       <div className={styles.layout}>
@@ -134,9 +133,13 @@ export const ProjectsInvolvementSection: React.FC<ProjectsInvolvementSectionProp
           />
         </header>
         <div className={styles.stack}>
-          {projects.map((project) => (
-            <ProjectCard key={project.slug || project.id} project={project} locale={locale} />
-          ))}
+          {projects.length ? (
+            projects.map((project) => (
+              <ProjectCard key={project.slug || project.id} project={project} locale={locale} />
+            ))
+          ) : (
+            <ContentEmptyState kind="projects" />
+          )}
         </div>
       </div>
     </section>

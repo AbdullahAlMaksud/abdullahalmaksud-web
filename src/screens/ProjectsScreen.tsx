@@ -21,6 +21,7 @@ import { Input } from "@/components/ui/input";
 import { resolveAssetUrl } from "@/lib/asset-url";
 import { useSite } from "@/contexts/SiteContext";
 import { useProjectsQuery, type Project } from "@/services/project";
+import { ContentEmptyState } from "@/components/content/ContentEmptyState";
 
 interface ProjectItemCardProps {
   proj: Project;
@@ -309,7 +310,9 @@ export const ProjectsScreen: React.FC = () => {
 
         {/* Projects List / Grid */}
         <main className="mx-auto max-w-6xl px-5 py-12 sm:px-8 sm:py-16">
-          {filteredProjects.length === 0 ? (
+          {projects.length === 0 ? (
+            <ContentEmptyState kind="projects" />
+          ) : filteredProjects.length === 0 ? (
             <div className="space-y-3 py-12 text-center">
               <p className="font-sans text-base font-bold text-[#111] uppercase">
                 {locale === "bn" ? "কোনো প্রজেক্ট পাওয়া যায়নি" : "No Projects Found"}
