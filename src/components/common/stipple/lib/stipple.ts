@@ -139,3 +139,4 @@ export function mulberry32(seed: number) {
 export const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
 export const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3);
 export const easeOutQuart = (t: number) => 1 - Math.pow(1 - t, 4);
+export const easeOutExpo = (t: number) => (t >= 1 ? 1 : 1 - Math.pow(2, -10 * t));

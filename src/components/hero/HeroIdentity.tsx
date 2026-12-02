@@ -16,9 +16,12 @@ import { resolveAssetUrl } from "@/lib/asset-url";
 import type { HeroPromoSlide } from "@/types/site";
 import styles from "./HeroIdentity.module.css";
 
-const MagnetDots = dynamic(() => import("@/components/common/stipple/components/MagnetDots"), {
-  ssr: false,
-});
+const MotionLineFill = dynamic(
+  () => import("@/components/common/stipple/components/MotionLineFill"),
+  {
+    ssr: false,
+  }
+);
 
 interface HeroIdentityProps {
   name: string;
@@ -283,16 +286,6 @@ export const HeroIdentity: React.FC<HeroIdentityProps> = ({
                   isVisualAnimating ? "pointer-events-none opacity-0" : "opacity-100"
                 }`}
               >
-                <div
-                  className={`pointer-events-none absolute -top-4 right-0 z-0 transition-opacity duration-500 select-none sm:right-4 ${
-                    isVisualAnimating ? "opacity-0" : "opacity-100"
-                  }`}
-                >
-                  <span className="font-display text-[220px] leading-none font-bold text-neutral-200/80 sm:text-[300px] lg:text-[340px]">
-                    {name.trim().charAt(0).toUpperCase() || "A"}
-                  </span>
-                </div>
-
                 <div className={`${styles.portrait} relative z-10 h-full w-full max-w-[420px]`}>
                   <Image
                     src="/images/brand/face-loader.svg"
@@ -302,9 +295,14 @@ export const HeroIdentity: React.FC<HeroIdentityProps> = ({
                     sizes="(max-width: 1024px) 100vw, 440px"
                     className={`${styles.fallback} object-contain object-bottom`}
                   />
-                  {/* Pointer movement repels dots, click/tap adds a burst, then the
-                      spring simulation returns every dot to its portrait position. */}
-                  <MagnetDots ariaLabel={name} className={styles.canvas} />
+                  {/* Fill portrait rows from the right once, then keep the final frame.
+                      loop={false} prevents replay while this banner stays mounted. */}
+                  <MotionLineFill
+                    direction="right"
+                    loop={false}
+                    ariaLabel={name}
+                    className={styles.canvas}
+                  />
                 </div>
               </div>
             ) : (
