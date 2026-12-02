@@ -189,14 +189,16 @@ export const HeroIdentity: React.FC<HeroIdentityProps> = ({
                     <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
                   </a>
 
-                  <a
-                    href={cvUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="font-mono text-xs font-medium tracking-wider text-neutral-600 uppercase underline underline-offset-4 transition-colors hover:text-[#111]"
-                  >
-                    {cvLabel}
-                  </a>
+                  {cvUrl && (
+                    <a
+                      href={cvUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-mono text-xs font-medium tracking-wider text-neutral-600 uppercase underline underline-offset-4 transition-colors hover:text-[#111]"
+                    >
+                      {cvLabel}
+                    </a>
+                  )}
                 </div>
               </div>
             ) : (

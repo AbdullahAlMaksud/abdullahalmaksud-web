@@ -28,7 +28,7 @@ export const ContactScreen = () => {
     setTimeout(() => setCopied(false), 2000);
   };
 
-  const cvUrl = site.meta.cvUrl || "/CV-of-Abdullah-Al-Maksud.pdf";
+  const cvUrl = site.meta.cvUrl || "";
 
   return (
     <div className="flex min-h-screen flex-col justify-between bg-white text-black">
@@ -112,15 +112,17 @@ export const ContactScreen = () => {
               </div>
 
               <div className="pt-2">
-                <a
-                  href={cvUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 border border-black px-4 py-2 font-mono text-xs font-bold text-black uppercase transition-colors hover:bg-black hover:text-white"
-                >
-                  <Download className="h-3.5 w-3.5" />
-                  <span>{site.contact.cvButtonLabel}</span>
-                </a>
+                {cvUrl && (
+                  <a
+                    href={cvUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 border border-black px-4 py-2 font-mono text-xs font-bold text-black uppercase transition-colors hover:bg-black hover:text-white"
+                  >
+                    <Download className="h-3.5 w-3.5" />
+                    <span>{site.contact.cvButtonLabel}</span>
+                  </a>
+                )}
               </div>
             </div>
 

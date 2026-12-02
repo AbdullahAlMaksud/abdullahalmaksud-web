@@ -1,6 +1,8 @@
 "use client";
 
-import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { apiClient } from "@/lib/api/client";
 import { useSiteQuery } from "@/services/site";
 import type { SiteLocaleData, SupportedLocale } from "@/types/site";
 
@@ -57,7 +59,23 @@ export const SiteProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const { data, isLoading, isError, error, refetch } = useSiteQuery(locale, {
     enabled: localeReady,
   });
-  const site = data?.data || null;
+  const { data: resume } = useQuery({
+    queryKey: ["public-resume"],
+    queryFn: async () =>
+      (await apiClient.get<{ available: boolean }>("/api/v1/resume/status")).data,
+    staleTime: 15_000,
+    enabled: localeReady,
+  });
+  const site = useMemo(
+    () =>
+      data?.data
+        ? {
+            ...data.data,
+            meta: { ...data.data.meta, cvUrl: resume?.available ? "/resume.pdf" : "" },
+          }
+        : null,
+    [data, resume]
+  );
 
   useEffect(() => {
     if (typeof document !== "undefined") {

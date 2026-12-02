@@ -8,6 +8,7 @@ import { resolveAssetUrl } from "@/lib/asset-url";
 import type { Project } from "@/services/project";
 import type { SupportedLocale } from "@/types/site";
 import styles from "./ProjectsInvolvementSection.module.css";
+import { SectionHeading } from "./SectionHeading";
 
 interface ProjectsInvolvementSectionProps {
   id?: string;
@@ -125,17 +126,12 @@ export const ProjectsInvolvementSection: React.FC<ProjectsInvolvementSectionProp
     <section id={id} className={styles.section} aria-labelledby={`${id}-title`}>
       <div className={styles.layout}>
         <header className={styles.introduction}>
-          <h2 id={`${id}-title`} className={styles.heading}>
-            {title}
-          </h2>
-          <p className={styles.subtitle}>
-            {locale === "bn"
-              ? "নির্বাচিত সফটওয়্যার প্রজেক্ট, ওয়েব অ্যাপ্লিকেশন ও ওপেন-সোর্স টুল।"
-              : "Selected software projects, web applications, and open-source tools."}
-          </p>
-          <Link href={viewAllHref} className={styles.viewAll}>
-            {viewAllLabel || (locale === "bn" ? "সব প্রজেক্ট দেখুন" : "All projects")}
-          </Link>
+          <SectionHeading
+            id={`${id}-title`}
+            title={title}
+            href={viewAllHref}
+            label={viewAllLabel || (locale === "bn" ? "সব দেখুন" : "View All")}
+          />
         </header>
         <div className={styles.stack}>
           {projects.map((project) => (

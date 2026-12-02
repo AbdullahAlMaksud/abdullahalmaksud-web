@@ -46,7 +46,7 @@ export const TopHeader: React.FC = () => {
 
   const nav = site?.nav;
   const siteName = site?.meta?.siteName || "Abdullah Al Maksud";
-  const cvUrl = site?.meta?.cvUrl || "/CV-of-Abdullah-Al-Maksud.pdf";
+  const cvUrl = site?.meta?.cvUrl || "";
 
   const links = [
     { href: "/", label: nav?.home || (locale === "bn" ? "হোম" : "Home") },
@@ -191,15 +191,17 @@ export const TopHeader: React.FC = () => {
                   ))}
                 </nav>
 
-                <a
-                  href={cvUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center justify-center gap-1.5 bg-[#111] py-3 font-mono text-xs font-medium tracking-wider text-white uppercase"
-                >
-                  <span>{nav?.downloadCv || "Resume"}</span>
-                  <ArrowUpRight className="h-3.5 w-3.5" />
-                </a>
+                {cvUrl && (
+                  <a
+                    href={cvUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center justify-center gap-1.5 bg-[#111] py-3 font-mono text-xs font-medium tracking-wider text-white uppercase"
+                  >
+                    <span>{nav?.downloadCv || "Resume"}</span>
+                    <ArrowUpRight className="h-3.5 w-3.5" />
+                  </a>
+                )}
               </SheetContent>
             </Sheet>
           </div>

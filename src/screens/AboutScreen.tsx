@@ -303,7 +303,7 @@ export const AboutScreen = () => {
   }
 
   const copy = getTimelineCopy(locale);
-  const cvUrl = about.header.cvUrl || site.meta.cvUrl || "/CV-of-Abdullah-Al-Maksud.pdf";
+  const cvUrl = site.meta.cvUrl || "";
   const secondaryBio = about.header.bioSecondary || about.header.subIntro;
 
   const rawExperience =
@@ -398,15 +398,17 @@ export const AboutScreen = () => {
               )}
 
               <div className="flex flex-wrap items-center gap-3 pt-3">
-                <a href={cvUrl} target="_blank" rel="noopener noreferrer">
-                  <Button
-                    variant="default"
-                    className="flex items-center gap-2 font-mono text-xs uppercase"
-                  >
-                    <Download className="h-3.5 w-3.5" />
-                    <span>{site.contact.cvButtonLabel}</span>
-                  </Button>
-                </a>
+                {cvUrl && (
+                  <a href={cvUrl} target="_blank" rel="noopener noreferrer">
+                    <Button
+                      variant="default"
+                      className="flex items-center gap-2 font-mono text-xs uppercase"
+                    >
+                      <Download className="h-3.5 w-3.5" />
+                      <span>{site.contact.cvButtonLabel}</span>
+                    </Button>
+                  </a>
+                )}
 
                 <Link href="/contact">
                   <Button

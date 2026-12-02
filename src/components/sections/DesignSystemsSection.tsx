@@ -6,6 +6,7 @@ import { ArrowRight } from "lucide-react";
 import { RevealBlock, ParallaxBox } from "@/components/motion/ScrollReveal";
 import type { DesignSystemModule } from "@/types/portfolio";
 import { CaseStudyEmptyState } from "@/components/content/CaseStudyEmptyState";
+import { SectionHeading } from "./SectionHeading";
 
 interface DesignSystemsSectionProps {
   id?: string;
@@ -31,25 +32,14 @@ export const DesignSystemsSection: React.FC<DesignSystemsSectionProps> = ({
       <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-12">
         {/* Right Sticky Title Column + View All text button */}
         <div className="lg:sticky lg:top-24 lg:order-2 lg:col-span-4">
-          <RevealBlock className="space-y-4 lg:text-right">
-            <h2
+          <RevealBlock>
+            <SectionHeading
               id={`${id}-title`}
-              className="font-display text-3xl leading-[1.05] font-bold tracking-tight text-[#111] sm:text-4xl lg:text-5xl"
-            >
-              {title}
-            </h2>
-
-            <div className="hidden h-px w-12 bg-neutral-300 lg:ml-auto lg:block" />
-
-            <div>
-              <Link
-                href={viewAllHref}
-                className="group inline-flex items-center gap-2 border-b border-[#111]/30 pb-1 font-mono text-xs font-semibold tracking-[0.16em] text-[#111] uppercase transition-colors hover:border-[#111]"
-              >
-                <span>{viewAllLabel}</span>
-                <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
-              </Link>
-            </div>
+              title={title}
+              href={viewAllHref}
+              label={viewAllLabel}
+              alignRight
+            />
           </RevealBlock>
         </div>
 

@@ -235,7 +235,7 @@ export const HomeScreen = () => {
           tagline={site.identity.tagline}
           portraitUrl={site.identity.portraitUrl || "/images/portrait.png"}
           primaryCtaLabel={site.advisory.primaryCta}
-          cvUrl={site.meta.cvUrl || "/CV-of-Abdullah-Al-Maksud.pdf"}
+          cvUrl={site.meta.cvUrl || ""}
           cvLabel={site.nav.downloadCv}
           heroSlides={site.identity.heroSlides}
           heroTransitionSeconds={site.identity.heroTransitionSeconds}
