@@ -10,7 +10,33 @@
   position: absolute;
   inset: 0;
   background: url("/images/brand/face-loader.svg") center / 100% 100% no-repeat;
-  animation: assemble 1.7s cubic-bezier(0.22, 1, 0.36, 1) var(--delay) both;
+  animation:
+    assemble 1.7s cubic-bezier(0.22, 1, 0.36, 1) var(--delay) both,
+    hideTiles 0s 2s forwards;
+}
+
+/* A single image replaces the tiles once assembled, avoiding fractional clip seams. */
+.portrait::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("/images/brand/face-loader.svg") center / 100% 100% no-repeat;
+  animation: showPortrait 0s 2s both;
+}
+
+@keyframes hideTiles {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes showPortrait {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 @keyframes assemble {
@@ -39,7 +65,11 @@
 
 @media (prefers-reduced-motion: reduce) {
   .portrait,
-  .tile {
+  .tile,
+  .portrait::after {
     animation: none;
+  }
+  .tile {
+    display: none;
   }
 }
