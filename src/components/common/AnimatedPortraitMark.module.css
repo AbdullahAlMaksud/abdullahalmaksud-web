@@ -1,0 +1,45 @@
+.portrait {
+  position: relative;
+  display: block;
+  aspect-ratio: 702 / 798;
+  flex-shrink: 0;
+  animation: breathe 2.8s ease-in-out 2.2s infinite;
+}
+
+.tile {
+  position: absolute;
+  inset: 0;
+  background: url("/images/brand/face-loader.svg") center / 100% 100% no-repeat;
+  animation: assemble 1.7s cubic-bezier(0.22, 1, 0.36, 1) var(--delay) both;
+}
+
+@keyframes assemble {
+  from {
+    opacity: 0;
+    transform: translate3d(var(--from-x), var(--from-y), 0) scale(0.8);
+  }
+  30% {
+    opacity: 0.8;
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes breathe {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portrait,
+  .tile {
+    animation: none;
+  }
+}

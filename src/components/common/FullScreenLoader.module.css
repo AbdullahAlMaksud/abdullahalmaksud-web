@@ -10,6 +10,7 @@
   color: #171717;
   overscroll-behavior: contain;
   touch-action: none;
+  overflow: hidden;
 }
 .screen .mark {
   width: clamp(128px, 16vw, 168px);
