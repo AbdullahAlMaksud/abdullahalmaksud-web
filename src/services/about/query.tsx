@@ -13,7 +13,7 @@ export function useAboutQuery(
   return useQuery({
     queryKey: aboutKeys.locale(locale),
     queryFn: () => getAboutData(locale),
-    staleTime: 2 * 60 * 1000,
+    staleTime: 0,
     retry: 1,
     ...options,
   });

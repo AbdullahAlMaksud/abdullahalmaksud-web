@@ -10,7 +10,11 @@ import type { BookPublication } from "@/types/book";
 
 const API_BASE_URL = (process.env.NEXT_PUBLIC_API_URL || "").replace(/\/+$/, "");
 
-const fetchJsonWithTimeout = async <T>(path: string, timeoutMs = 4500): Promise<T | null> => {
+const fetchJsonWithTimeout = async <T>(
+  path: string,
+  timeoutMs = 4500,
+  revalidate = 3600
+): Promise<T | null> => {
   if (!API_BASE_URL || !/^https?:\/\//i.test(API_BASE_URL)) {
     return null;
   }
@@ -21,7 +25,7 @@ const fetchJsonWithTimeout = async <T>(path: string, timeoutMs = 4500): Promise<
   try {
     const res = await fetch(`${API_BASE_URL}${path}`, {
       signal: controller.signal,
-      next: { revalidate: 3600 },
+      next: { revalidate },
       headers: { Accept: "application/json" },
     });
     if (!res.ok) return null;
@@ -32,6 +36,13 @@ const fetchJsonWithTimeout = async <T>(path: string, timeoutMs = 4500): Promise<
     clearTimeout(timer);
   }
 };
+
+export const getSeoAbout = () =>
+  fetchJsonWithTimeout<{ seo?: import("@/types/site").AboutSeo }>(
+    "/api/v1/about?locale=en",
+    4500,
+    0
+  );
 
 export interface SeoBlogItem {
   post: BlogPost;
