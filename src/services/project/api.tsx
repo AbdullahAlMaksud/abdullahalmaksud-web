@@ -32,6 +32,8 @@ export interface Project {
   link?: string;
   demo?: string;
   year?: string;
+  createdAt?: string;
+  publishedAt?: string;
   status?: "live" | "case-study" | "prototype" | "archived" | "building";
   featured?: boolean;
   isFeatured?: boolean;

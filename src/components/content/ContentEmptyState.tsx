@@ -45,7 +45,7 @@ export function ContentEmptyState({
   kind: ContentKind;
   featured?: boolean;
 }) {
-  const { locale, setLocale } = useSite();
+  const { locale, setLocale, site } = useSite();
   const other = locale === "bn" ? "en" : "bn";
   const { data: hasOtherContent } = useQuery({
     queryKey: [kind, "availability", other, featured],
@@ -61,7 +61,11 @@ export function ContentEmptyState({
           ? locale === "bn"
             ? `বাংলায় এখনও কোনো ${kind === "projects" ? "প্রজেক্ট" : kind === "blogs" ? "ব্লগ" : "কেস স্টাডি"} ফিচার করা হয়নি।`
             : `No ${kind === "projects" ? "projects" : kind === "blogs" ? "blog posts" : "case studies"} are featured in English yet.`
-          : messages[kind][locale]}
+          : ((kind === "projects"
+              ? site?.ui.projectEmpty
+              : kind === "case-studies"
+                ? site?.ui.studyEmpty
+                : undefined) ?? messages[kind][locale])}
       </p>
       {hasOtherContent && (
         <button
@@ -69,7 +73,7 @@ export function ContentEmptyState({
           onClick={() => setLocale(other)}
           className="border-b border-[#111] pb-1 font-mono text-xs font-semibold text-[#111] focus-visible:outline-2 focus-visible:outline-offset-4"
         >
-          {other === "en" ? "Read in English" : "বাংলায় পড়ুন"}
+          {site?.ui.otherLanguage ?? (other === "en" ? "Read in English" : "বাংলায় পড়ুন")}
         </button>
       )}
     </div>

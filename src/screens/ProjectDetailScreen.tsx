@@ -19,13 +19,7 @@ interface ProjectDetailScreenProps {
 }
 
 export const ProjectDetailScreen: React.FC<ProjectDetailScreenProps> = ({ slug }) => {
-  const {
-    locale,
-    site,
-    isLoading: isSiteLoading,
-    isError: isSiteError,
-    retry: retrySite,
-  } = useSite();
+  const { site, isLoading: isSiteLoading, isError: isSiteError, retry: retrySite } = useSite();
 
   const {
     data: projectRes,
@@ -67,14 +61,8 @@ export const ProjectDetailScreen: React.FC<ProjectDetailScreenProps> = ({ slug }
       <div className="flex min-h-screen flex-col justify-between bg-[#F7F7F5] text-[#111]">
         <TopHeader />
         <main className="mx-auto my-auto max-w-xl space-y-5 px-5 py-20">
-          <h1 className="font-display text-3xl font-bold text-[#111]">
-            {locale === "bn" ? "প্রজেক্ট পাওয়া যায়নি" : "Project Not Found"}
-          </h1>
-          <p className="font-editorial-body text-neutral-600">
-            {locale === "bn"
-              ? "আপনি যে প্রজেক্টটি খুঁজছেন তা পাওয়া যায়নি।"
-              : "The project you are looking for could not be found."}
-          </p>
+          <h1 className="font-display text-3xl font-bold text-[#111]">{site.ui.projectMissing}</h1>
+          <p className="font-editorial-body text-neutral-600">{site.ui.projectMissingHint}</p>
           <Link
             href="/#design"
             className="inline-flex items-center gap-2 bg-[#111] px-4 py-2 font-mono text-xs text-white uppercase"
@@ -131,7 +119,7 @@ export const ProjectDetailScreen: React.FC<ProjectDetailScreenProps> = ({ slug }
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-2 bg-[#111] px-4 py-2.5 font-mono text-xs font-semibold tracking-wider text-white uppercase transition-colors hover:bg-neutral-800"
                   >
-                    <span>{locale === "bn" ? "লাইভ দেখুন" : "Live Preview"}</span>
+                    <span>{site.ui.projectLive}</span>
                     <ArrowUpRight className="h-3.5 w-3.5" />
                   </a>
                 )}
@@ -143,7 +131,7 @@ export const ProjectDetailScreen: React.FC<ProjectDetailScreenProps> = ({ slug }
                     className="inline-flex items-center gap-2 border border-neutral-300 px-4 py-2.5 font-mono text-xs font-semibold tracking-wider text-[#111] uppercase transition-colors hover:border-[#111]"
                   >
                     <Code2 className="h-3.5 w-3.5" />
-                    <span>{locale === "bn" ? "সোর্স কোড" : "Source Code"}</span>
+                    <span>{site.ui.projectSource}</span>
                   </a>
                 )}
               </div>
@@ -151,13 +139,13 @@ export const ProjectDetailScreen: React.FC<ProjectDetailScreenProps> = ({ slug }
           </header>
 
           {coverImages.length > 0 && (
-            <ProjectCoverGallery images={coverImages} title={project.title} locale={locale} />
+            <ProjectCoverGallery images={coverImages} title={project.title} ui={site.ui} />
           )}
 
           {stack.length > 0 && (
             <section className="space-y-3">
               <h2 className="font-mono text-xs font-semibold tracking-widest text-neutral-500 uppercase">
-                {site.ui.stackLabel || "Tech Stack"}
+                {site.ui.stackLabel}
               </h2>
               <div className="flex flex-wrap gap-2">
                 {stack.map((tech) => (
@@ -175,7 +163,7 @@ export const ProjectDetailScreen: React.FC<ProjectDetailScreenProps> = ({ slug }
           {project.coreFeatures && project.coreFeatures.length > 0 && (
             <section className="space-y-4">
               <h2 className="font-mono text-xs font-semibold tracking-widest text-neutral-500 uppercase">
-                {locale === "bn" ? "মূল বৈশিষ্ট্য" : "Core Features"}
+                {site.ui.projectFeatures}
               </h2>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 {project.coreFeatures.map((feat, idx) => (

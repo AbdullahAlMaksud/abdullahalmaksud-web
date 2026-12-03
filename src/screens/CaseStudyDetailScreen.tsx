@@ -19,7 +19,7 @@ export function CaseStudyDetailScreen({
   slug: string;
   initialStudy?: CaseStudy;
 }) {
-  const { site, locale, localeReady, isLoading, isError, retry } = useSite();
+  const { site, localeReady, isLoading, isError, retry } = useSite();
   const query = useCaseStudyBySlugQuery(slug, {
     initialData: initialStudy ? { success: true, data: initialStudy } : undefined,
     staleTime: 0,
@@ -43,7 +43,7 @@ export function CaseStudyDetailScreen({
   if (study?.translationUnavailable)
     return <TranslationUnavailable availableLocales={study.availableLocales} />;
   if (!study) return <NetworkErrorView onRetry={() => void query.refetch()} />;
-  const allStudies = locale === "bn" ? "সব কেস স্টাডি" : "All case studies";
+  const allStudies = site.ui.studyAll;
   const hasContent = Array.isArray(study.content)
     ? study.content.length > 0
     : Boolean(study.content);
@@ -105,7 +105,7 @@ export function CaseStudyDetailScreen({
                 {study.challenge && (
                   <section className="mb-8">
                     <h2 className="font-display mb-4 text-2xl font-semibold">
-                      {locale === "bn" ? "সমস্যা" : "Challenge"}
+                      {site.ui.studyChallenge}
                     </h2>
                     <BlockContentRenderer content={study.challenge} />
                   </section>
@@ -113,7 +113,7 @@ export function CaseStudyDetailScreen({
                 {study.solution && (
                   <section>
                     <h2 className="font-display mb-4 text-2xl font-semibold">
-                      {locale === "bn" ? "সমাধান" : "Solution"}
+                      {site.ui.studySolution}
                     </h2>
                     <BlockContentRenderer content={study.solution} />
                   </section>
@@ -134,7 +134,7 @@ export function CaseStudyDetailScreen({
                 href={`/projects/${encodeURIComponent(study.projectSlug)}`}
                 className="inline-flex items-center gap-2 underline underline-offset-4"
               >
-                {locale === "bn" ? "সংশ্লিষ্ট প্রজেক্ট" : "Related project"}
+                {site.ui.studyRelated}
                 <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
               </Link>
             )}

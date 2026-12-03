@@ -1,5 +1,6 @@
 "use client";
 
+import type { SiteLocaleData } from "@/types/site";
 import { useState } from "react";
 import Image from "next/image";
 import { ChevronLeft, ChevronRight } from "lucide-react";
@@ -8,20 +9,19 @@ import { resolveAssetUrl } from "@/lib/asset-url";
 export function ProjectCoverGallery({
   images,
   title,
-  locale,
+  ui,
 }: {
   images: string[];
   title: string;
-  locale: "bn" | "en";
+  ui: SiteLocaleData["ui"];
 }) {
   const [selected, setSelected] = useState(images[0]);
   const current = images.includes(selected) ? selected : images[0];
   const index = images.indexOf(current);
-  const bengali = locale === "bn";
-  const imageLabel = (number: number) => `${title} — ${bengali ? "ছবি" : "Image"} ${number}`;
+  const imageLabel = (number: number) => `${title} — ${ui.projectImage} ${number}`;
   if (!current) return null;
   return (
-    <section aria-label={bengali ? "প্রজেক্টের ছবি" : "Project images"} className="space-y-3">
+    <section aria-label={ui.projectGallery} className="space-y-3">
       <div className="relative aspect-video overflow-hidden border border-neutral-200 bg-[#F7F7F5]">
         <Image
           src={resolveAssetUrl(current)}
@@ -40,7 +40,7 @@ export function ProjectCoverGallery({
             <div className="flex gap-1.5">
               <button
                 type="button"
-                aria-label={bengali ? "আগের ছবি" : "Previous image"}
+                aria-label={ui.projectPrevious}
                 onClick={() => setSelected(images[(index - 1 + images.length) % images.length])}
                 className="flex size-8 items-center justify-center border border-neutral-300 transition-colors hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2"
               >
@@ -48,7 +48,7 @@ export function ProjectCoverGallery({
               </button>
               <button
                 type="button"
-                aria-label={bengali ? "পরের ছবি" : "Next image"}
+                aria-label={ui.projectNext}
                 onClick={() => setSelected(images[(index + 1) % images.length])}
                 className="flex size-8 items-center justify-center border border-neutral-300 transition-colors hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2"
               >

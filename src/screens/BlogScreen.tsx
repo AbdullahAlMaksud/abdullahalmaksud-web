@@ -3,20 +3,12 @@
 import { useState, useMemo, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { PageIntro, PageTitle } from "@/components/layout/PageIntro";
+import { ListingHeader } from "@/components/layout/ListingHeader";
 import { TopHeader } from "@/components/layout/TopHeader";
 import { Footer } from "@/components/layout/Footer";
 import { NetworkErrorView } from "@/components/common/NetworkErrorView";
 import { PageSkeleton } from "@/components/common/PageSkeleton";
-import { Input } from "@/components/ui/input";
-import { Search, X, LayoutGrid, List, ArrowUpRight } from "lucide-react";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { ArrowUpRight } from "lucide-react";
 import { BlogGridCard } from "@/screens/blog/BlogGridCard";
 import { BlogListCard } from "@/screens/blog/BlogListCard";
 import { useBlogs } from "@/lib/hooks/useBlogs";
@@ -171,80 +163,12 @@ export const BlogScreen = () => {
       <div>
         <TopHeader />
 
-        <PageIntro>
-          <PageTitle>{site.ui.blogTitle}</PageTitle>
-        </PageIntro>
-
-        {/* Search & Sort Toolbar */}
-        <section className="bg-page-surface">
-          <div className="mx-auto flex max-w-6xl flex-col justify-between gap-3 px-5 py-4 sm:flex-row sm:items-center sm:px-8">
-            <div className="relative w-full sm:w-72">
-              <Search className="absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-neutral-400" />
-              <Input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder={site.ui.searchPlaceholder}
-                className="h-9 w-full border border-neutral-300 bg-white pr-8 pl-9 font-sans text-xs focus:border-black"
-              />
-              {searchQuery && (
-                <button
-                  type="button"
-                  onClick={() => setSearchQuery("")}
-                  className="absolute top-1/2 right-2.5 -translate-y-1/2 cursor-pointer text-neutral-400 hover:text-black"
-                >
-                  <X className="h-3.5 w-3.5" />
-                </button>
-              )}
-            </div>
-
-            <div className="flex items-center justify-between gap-3 sm:justify-end">
-              <div className="flex items-center gap-2">
-                <span className="hidden font-mono text-[10px] tracking-widest text-neutral-500 uppercase md:inline-block">
-                  {site.ui.sortLabel}:
-                </span>
-                <Select value={sortBy} onValueChange={setSortBy}>
-                  <SelectTrigger className="h-9 w-36 border-neutral-300 bg-white text-xs">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent align="end">
-                    <SelectItem value="newest">{site.ui.sortNewest}</SelectItem>
-                    <SelectItem value="oldest">{site.ui.sortOldest}</SelectItem>
-                    <SelectItem value="readTime">{site.ui.sortReadTime}</SelectItem>
-                    <SelectItem value="title">{site.ui.sortTitle}</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-
-              <div className="flex h-9 items-center border border-neutral-300 bg-white p-0.5">
-                <button
-                  type="button"
-                  onClick={() => setViewMode("grid")}
-                  aria-label="Grid View"
-                  className={`flex h-full cursor-pointer items-center justify-center px-2.5 transition-colors ${
-                    viewMode === "grid"
-                      ? "bg-black text-white"
-                      : "text-neutral-500 hover:text-black"
-                  }`}
-                >
-                  <LayoutGrid className="h-3.5 w-3.5" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setViewMode("list")}
-                  aria-label="List View"
-                  className={`flex h-full cursor-pointer items-center justify-center px-2.5 transition-colors ${
-                    viewMode === "list"
-                      ? "bg-black text-white"
-                      : "text-neutral-500 hover:text-black"
-                  }`}
-                >
-                  <List className="h-3.5 w-3.5" />
-                </button>
-              </div>
-            </div>
-          </div>
-        </section>
+        <ListingHeader
+          title={site.ui.blogTitle}
+          searchPlaceholder={site.ui.searchPlaceholder}
+          ui={site.ui}
+          {...{ searchQuery, setSearchQuery, sortBy, setSortBy, viewMode, setViewMode }}
+        />
 
         {/* Posts List */}
         <section className="mx-auto min-h-[300px] max-w-6xl px-5 py-12 sm:px-8">

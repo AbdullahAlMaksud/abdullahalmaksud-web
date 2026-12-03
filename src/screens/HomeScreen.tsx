@@ -104,7 +104,7 @@ export const HomeScreen = () => {
     if (apiList && apiList.length > 0) {
       return apiList.map((cs, idx) => ({
         id: cs.slug || cs.id || `case-study-${idx}`,
-        tag: (cs.category || cs.industry || "CASE STUDY").toUpperCase(),
+        tag: (cs.category || cs.industry || site?.ui.studyBadge || "").toUpperCase(),
         title: cs.title,
         description: cs.excerpt || cs.challenge || "",
         type: "article",
@@ -117,7 +117,7 @@ export const HomeScreen = () => {
     }
 
     return [];
-  }, [caseStudies.data]);
+  }, [caseStudies.data, site?.ui.studyBadge]);
 
   const dynamicBlogs = useMemo<EssayPublication[]>(() => {
     const apiList = blogs.data?.data;
@@ -186,10 +186,10 @@ export const HomeScreen = () => {
           >
             <ProjectsInvolvementSection
               id="design"
-              locale={locale}
+              ui={site.ui}
               title={site.sections.projectsTitle}
               viewAllHref="/projects"
-              viewAllLabel={viewAllLabel}
+              viewAllLabel={site.ui.projectAll}
               projects={projectList}
             />
           </FeaturedSection>
@@ -201,7 +201,7 @@ export const HomeScreen = () => {
               id="work"
               title={caseStudyTitle}
               viewAllHref="/case-studies"
-              viewAllLabel={viewAllLabel}
+              viewAllLabel={site.ui.studyAll}
               modules={caseStudyModules}
             />
           </FeaturedSection>
