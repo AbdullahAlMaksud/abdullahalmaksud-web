@@ -4,11 +4,7 @@ import { useState, useMemo } from "react";
 import { TopHeader } from "@/components/layout/TopHeader";
 import { HeroIdentity } from "@/components/hero/HeroIdentity";
 import { DisciplineBarSection } from "@/components/sections/DisciplineBarSection";
-import {
-  BookBannerAd,
-  BlogsSection,
-  type BookCoverItem,
-} from "@/components/sections/LiteratureEssaysSection";
+import { BlogsSection } from "@/components/sections/LiteratureEssaysSection";
 import { DesignSystemsSection } from "@/components/sections/DesignSystemsSection";
 import { ProjectsInvolvementSection } from "@/components/sections/ProjectsInvolvementSection";
 import {
@@ -18,15 +14,49 @@ import {
 import { Footer } from "@/components/layout/Footer";
 import { ContactEmailModal } from "@/components/interactive/ContactEmailModal";
 import { NetworkErrorView } from "@/components/common/NetworkErrorView";
-import { HomeEntrance } from "@/components/common/HomeEntrance";
-import { PORTFOLIO_DATA } from "@/data/portfolio-data";
+import { PageSkeleton, SectionSkeleton } from "@/components/common/PageSkeleton";
 import { useSite } from "@/contexts/SiteContext";
 import { useCaseStudiesQuery } from "@/services/case-study";
 import { useBlogsQuery } from "@/services/blog";
 import { useProjectsQuery, type Project } from "@/services/project";
-import { useBookBundleQuery, useBooksQuery } from "@/services/book";
 import type { EssayPublication, DesignSystemModule } from "@/types/portfolio";
 import { useFeaturedLimitsQuery } from "@/services/featured";
+
+type FeedStatus = {
+  isPending: boolean;
+  isLoadingError: boolean;
+  refetch: () => Promise<unknown>;
+};
+
+function FeaturedSection({
+  title,
+  settings,
+  feed,
+  children,
+}: {
+  title: string;
+  settings: FeedStatus;
+  feed: FeedStatus;
+  children: React.ReactNode;
+}) {
+  const { locale } = useSite();
+  const failed = settings.isLoadingError ? settings : feed.isLoadingError ? feed : null;
+  if (failed) {
+    return (
+      <section className="mx-auto max-w-6xl px-5 py-12 sm:px-8">
+        <h2 className="text-2xl font-bold">{title}</h2>
+        <p className="mt-3">
+          {locale === "bn" ? "এই অংশটি লোড করা যায়নি।" : "This section could not be loaded."}
+        </p>
+        <button type="button" className="mt-3 underline" onClick={() => void failed.refetch()}>
+          {locale === "bn" ? "আবার চেষ্টা করুন" : "Try again"}
+        </button>
+      </section>
+    );
+  }
+  if (settings.isPending || feed.isPending) return <SectionSkeleton label={title} />;
+  return children;
+}
 
 export const HomeScreen = () => {
   const {
@@ -41,42 +71,27 @@ export const HomeScreen = () => {
   const featuredLimits = useFeaturedLimitsQuery();
   const limits = featuredLimits.data || { projects: 4, "case-studies": 3, blogs: 5 };
 
-  const {
-    data: caseStudiesRes,
-    isLoading: isCaseStudiesLoading,
-    isError: isCaseStudiesError,
-    refetch: refetchCaseStudies,
-  } = useCaseStudiesQuery(
+  const caseStudies = useCaseStudiesQuery(
     {
       published: true,
       featured: true,
       limit: limits["case-studies"],
-      includeContent: true,
+      includeContent: false,
     },
     { enabled: !!featuredLimits.data && limits["case-studies"] > 0 }
   );
 
-  const {
-    data: blogsRes,
-    isLoading: isBlogsLoading,
-    isError: isBlogsError,
-    refetch: refetchBlogs,
-  } = useBlogsQuery(
+  const blogs = useBlogsQuery(
     {
       published: true,
       featured: true,
       limit: limits.blogs,
-      includeContent: true,
+      includeContent: false,
     },
     { enabled: !!featuredLimits.data && limits.blogs > 0 }
   );
 
-  const {
-    data: projectsRes,
-    isLoading: isProjectsLoading,
-    isError: isProjectsError,
-    refetch: refetchProjects,
-  } = useProjectsQuery(
+  const projects = useProjectsQuery(
     {
       featured: true,
       limit: limits.projects,
@@ -84,22 +99,8 @@ export const HomeScreen = () => {
     { enabled: !!featuredLimits.data && limits.projects > 0 }
   );
 
-  const {
-    data: bookBundleRes,
-    isLoading: isBookBundleLoading,
-    isError: isBookBundleError,
-    refetch: refetchBookBundle,
-  } = useBookBundleQuery();
-
-  const {
-    data: booksRes,
-    isLoading: isBooksLoading,
-    isError: isBooksError,
-    refetch: refetchBooks,
-  } = useBooksQuery();
-
   const caseStudyModules = useMemo<DesignSystemModule[]>(() => {
-    const apiList = caseStudiesRes?.data;
+    const apiList = caseStudies.data?.data;
     if (apiList && apiList.length > 0) {
       return apiList.map((cs, idx) => ({
         id: cs.slug || cs.id || `case-study-${idx}`,
@@ -108,7 +109,6 @@ export const HomeScreen = () => {
         description: cs.excerpt || cs.challenge || "",
         type: "article",
         techStack: cs.stack || [],
-        content: cs.content || cs.solution || "",
         details: {
           overview: cs.solution || cs.challenge || "",
           keyPoints: cs.results?.map((r) => `${r.metric}: ${r.value}`) || [],
@@ -117,10 +117,10 @@ export const HomeScreen = () => {
     }
 
     return [];
-  }, [caseStudiesRes]);
+  }, [caseStudies.data]);
 
   const dynamicBlogs = useMemo<EssayPublication[]>(() => {
-    const apiList = blogsRes?.data;
+    const apiList = blogs.data?.data;
     if (!apiList || apiList.length === 0) return [];
     return apiList.map((blog, idx) => ({
       id: blog.slug || blog.id || `blog-${idx}`,
@@ -129,106 +129,21 @@ export const HomeScreen = () => {
       title: blog.title,
       description: blog.excerpt || "",
       coverImage: blog.coverImage,
-      fullContent: blog.content || "",
-      content: blog.content,
       date: blog.date || (blog as unknown as { publishedAt?: string }).publishedAt || "",
       readTime: blog.readTime || (blog as unknown as { readingTime?: string }).readingTime || "",
       isFullWidth: idx >= 2,
     }));
-  }, [blogsRes]);
+  }, [blogs.data]);
 
   const projectList = useMemo<Project[]>(() => {
-    const rawList = projectsRes?.data;
+    const rawList = projects.data?.data;
     if (Array.isArray(rawList)) return rawList.filter((project) => project.status !== "archived");
     const nested = (rawList as unknown as { items?: Project[] })?.items;
     return Array.isArray(nested) ? nested.filter((project) => project.status !== "archived") : [];
-  }, [projectsRes]);
+  }, [projects.data]);
 
-  const dynamicBooks = useMemo<BookCoverItem[]>(() => {
-    const map = new Map<string, BookCoverItem>();
-
-    const standaloneList = booksRes?.data || [];
-    for (const b of standaloneList) {
-      if (!b.slug && !b.title) continue;
-      const slug = b.slug || b.id || b.title;
-      const isDefaultSlug = slug === "emon-jodi-hoto";
-      const coverImage =
-        b.coverImage === "/images/books/emon-jodi-hoto.webp" && isDefaultSlug
-          ? "/images/image.png"
-          : b.coverImage;
-      const rawRecord = b as unknown as {
-        description?: string;
-        descriptionBn?: string;
-        year?: number | string;
-      };
-      map.set(slug, {
-        id: b.id || slug,
-        slug,
-        title: b.title,
-        author: b.author,
-        coverImage,
-        description: b.synopsis || rawRecord.description || rawRecord.descriptionBn || "",
-        publisher: b.publisher,
-        year: b.publicationYear || (rawRecord.year ? String(rawRecord.year) : ""),
-        category: b.category || b.genre,
-      });
-    }
-
-    const bundle = bookBundleRes?.data;
-    if (bundle?.book && map.size === 0) {
-      const b = bundle.book;
-      const rawCover = b.coverImage || b.cover;
-      map.set("emon-jodi-hoto", {
-        id: "featured-book",
-        slug: "emon-jodi-hoto",
-        title: b.title || b.titleBn || b.titleEn,
-        author: b.author,
-        coverImage:
-          rawCover === "/images/books/emon-jodi-hoto.webp" ? "/images/image.png" : rawCover,
-        description: b.description || b.descriptionBn || b.descriptionEn || "",
-        publisher: b.publisher,
-        year: b.year ? String(b.year) : "",
-        category: b.category,
-      });
-    }
-
-    return Array.from(map.values());
-  }, [booksRes, bookBundleRes]);
-
-  const hasError =
-    featuredLimits.isError ||
-    isSiteError ||
-    isCaseStudiesError ||
-    isBlogsError ||
-    isProjectsError ||
-    isBookBundleError ||
-    isBooksError;
-  const isInitialLoading =
-    featuredLimits.isLoading ||
-    isSiteLoading ||
-    isCaseStudiesLoading ||
-    isBlogsLoading ||
-    isProjectsLoading ||
-    isBookBundleLoading ||
-    isBooksLoading;
-
-  const handleRetryAll = () => {
-    void featuredLimits.refetch();
-    retrySite();
-    void refetchCaseStudies();
-    void refetchBlogs();
-    void refetchProjects();
-    void refetchBookBundle();
-    void refetchBooks();
-  };
-
-  if (hasError) {
-    return <NetworkErrorView onRetry={handleRetryAll} />;
-  }
-
-  if (isInitialLoading || !site) {
-    return <HomeEntrance key={locale} ready={false} />;
-  }
+  if (isSiteError && !site) return <NetworkErrorView onRetry={retrySite} />;
+  if (isSiteLoading || !site) return <PageSkeleton />;
 
   const caseStudyTitle =
     site.sections.caseStudiesTitle ||
@@ -241,30 +156,34 @@ export const HomeScreen = () => {
   const viewAllLabel = locale === "bn" ? "সব দেখুন" : "View All";
 
   return (
-    <HomeEntrance key={locale} ready>
-      <div className="min-h-screen w-full bg-[#F7F7F5] text-[#111]">
-        <TopHeader />
+    <div className="min-h-screen w-full bg-[#F7F7F5] text-[#111]">
+      <TopHeader />
 
-        <main>
-          <HeroIdentity
-            name={site.identity.name}
-            firstNameLine={site.identity.firstNameLine}
-            lastNameLine={site.identity.lastNameLine}
-            role={site.identity.role}
-            tagline={site.identity.tagline}
-            portraitUrl={site.identity.portraitUrl || "/images/portrait.png"}
-            primaryCtaLabel={site.advisory.primaryCta}
-            cvUrl={site.meta.cvUrl || ""}
-            cvLabel={site.nav.downloadCv}
-            heroSlides={site.identity.heroSlides}
-            heroTransitionSeconds={site.identity.heroTransitionSeconds}
-          />
+      <main>
+        <HeroIdentity
+          name={site.identity.name}
+          firstNameLine={site.identity.firstNameLine}
+          lastNameLine={site.identity.lastNameLine}
+          role={site.identity.role}
+          tagline={site.identity.tagline}
+          portraitUrl={site.identity.portraitUrl || "/images/portrait.png"}
+          primaryCtaLabel={site.advisory.primaryCta}
+          cvUrl={site.meta.cvUrl || ""}
+          cvLabel={site.nav.downloadCv}
+          heroSlides={site.identity.heroSlides}
+          heroTransitionSeconds={site.identity.heroTransitionSeconds}
+        />
 
-          {/* Distinct Editorial Journal Blog Section */}
+        {/* Distinct Editorial Journal Blog Section */}
 
-          <DisciplineBarSection disciplines={site.advisory.pillars} />
-          {/* Projects */}
-          {limits.projects > 0 && (
+        <DisciplineBarSection disciplines={site.advisory.pillars} />
+        {/* Projects */}
+        {limits.projects > 0 && (
+          <FeaturedSection
+            title={site.sections.projectsTitle}
+            settings={featuredLimits}
+            feed={projects}
+          >
             <ProjectsInvolvementSection
               id="design"
               locale={locale}
@@ -273,9 +192,11 @@ export const HomeScreen = () => {
               viewAllLabel={viewAllLabel}
               projects={projectList}
             />
-          )}
-          {/* Case Study & Technical Writing */}
-          {limits["case-studies"] > 0 && (
+          </FeaturedSection>
+        )}
+        {/* Case Study & Technical Writing */}
+        {limits["case-studies"] > 0 && (
+          <FeaturedSection title={caseStudyTitle} settings={featuredLimits} feed={caseStudies}>
             <DesignSystemsSection
               id="work"
               title={caseStudyTitle}
@@ -283,9 +204,11 @@ export const HomeScreen = () => {
               viewAllLabel={viewAllLabel}
               modules={caseStudyModules}
             />
-          )}
-          <AboutFlowBlock advisory={site.advisory} learnMoreLabel={site.nav.about} />
-          {limits.blogs > 0 && (
+          </FeaturedSection>
+        )}
+        <AboutFlowBlock advisory={site.advisory} learnMoreLabel={site.nav.about} />
+        {limits.blogs > 0 && (
+          <FeaturedSection title={blogsTitle} settings={featuredLimits} feed={blogs}>
             <BlogsSection
               title={blogsTitle}
               subtitle={blogSubtitle}
@@ -293,29 +216,23 @@ export const HomeScreen = () => {
               viewAllWritingsLabel={viewAllLabel}
               items={dynamicBlogs}
             />
-          )}
+          </FeaturedSection>
+        )}
 
-          {/* Full-width 300px Minimal Book Banner Ad */}
-          {/* <BookBannerAd book={dynamicBooks[0]} ctaLabel={site.sections.viewBookDetails} /> */}
-
-          <StrategicAdvisorySection
-            advisory={site.advisory}
-            email={site.contact.email}
-            onOpenBriefModal={() => setIsContactModalOpen(true)}
-          />
-        </main>
-
-        <Footer
-          copyright={site.footer.copyright}
-          rights={site.footer.rights}
-          socials={site.footer.socials}
+        <StrategicAdvisorySection
+          advisory={site.advisory}
+          email={site.contact.email}
+          onOpenBriefModal={() => setIsContactModalOpen(true)}
         />
+      </main>
 
-        <ContactEmailModal
-          isOpen={isContactModalOpen}
-          onClose={() => setIsContactModalOpen(false)}
-        />
-      </div>
-    </HomeEntrance>
+      <Footer
+        copyright={site.footer.copyright}
+        rights={site.footer.rights}
+        socials={site.footer.socials}
+      />
+
+      <ContactEmailModal isOpen={isContactModalOpen} onClose={() => setIsContactModalOpen(false)} />
+    </div>
   );
 };

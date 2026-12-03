@@ -15,15 +15,6 @@ import {
 import { resolveAssetUrl } from "@/lib/asset-url";
 import type { HeroPromoSlide } from "@/types/site";
 import styles from "./HeroIdentity.module.css";
-import { useHomeEntrance } from "@/components/common/HomeEntrance";
-
-const MotionLineFill = dynamic(
-  () => import("@/components/common/stipple/components/MotionLineFill"),
-  {
-    ssr: false,
-  }
-);
-
 const MagnetDots = dynamic(() => import("@/components/common/stipple/components/MagnetDots"), {
   ssr: false,
 });
@@ -55,8 +46,6 @@ export const HeroIdentity: React.FC<HeroIdentityProps> = ({
   heroTransitionSeconds = 6,
 }) => {
   const prefersReduced = useReducedMotion();
-  const entrance = useHomeEntrance();
-  const entrancePending = entrance !== null && entrance !== "complete";
 
   const validSlides = useMemo(() => heroSlides.filter((s) => s && s.title), [heroSlides]);
   const totalStates = 1 + validSlides.length;
@@ -71,18 +60,10 @@ export const HeroIdentity: React.FC<HeroIdentityProps> = ({
 
   const [visualKey, setVisualKey] = useState<string>("portrait");
   const [isVisualAnimating, setIsVisualAnimating] = useState(false);
-  const [portraitReady, setPortraitReady] = useState(false);
 
   // Wait at least 5 full seconds AFTER the image finishes appearing before advancing
   useEffect(() => {
-    if (
-      validSlides.length === 0 ||
-      isPaused ||
-      prefersReduced ||
-      isVisualAnimating ||
-      entrancePending
-    )
-      return;
+    if (validSlides.length === 0 || isPaused || prefersReduced || isVisualAnimating) return;
     const dwellMs = Math.max(5, heroTransitionSeconds) * 1000 + 350;
     const timer = setTimeout(() => {
       setActiveIndex((prev) => (prev + 1) % totalStates);
@@ -96,7 +77,6 @@ export const HeroIdentity: React.FC<HeroIdentityProps> = ({
     isVisualAnimating,
     heroTransitionSeconds,
     totalStates,
-    entrancePending,
   ]);
 
   const buildSlideDescriptor = useCallback(
@@ -304,7 +284,6 @@ export const HeroIdentity: React.FC<HeroIdentityProps> = ({
               >
                 <div
                   data-hero-portrait
-                  style={{ visibility: entrancePending ? "hidden" : undefined }}
                   className={`${styles.portrait} relative z-10 h-full w-full max-w-[420px]`}
                 >
                   <Image
@@ -315,19 +294,7 @@ export const HeroIdentity: React.FC<HeroIdentityProps> = ({
                     sizes="(max-width: 1024px) 100vw, 440px"
                     className={`${styles.fallback} object-contain object-bottom`}
                   />
-                  {/* Play Motion Line Fill once, then hand the finished portrait to
-                      the magnet simulation. Hover repels dots, click/tap adds a ripple. */}
-                  {entrance !== null || portraitReady ? (
-                    <MagnetDots intro={false} ariaLabel={name} className={styles.canvas} />
-                  ) : (
-                    <MotionLineFill
-                      direction="right"
-                      loop={false}
-                      onComplete={() => setPortraitReady(true)}
-                      ariaLabel={name}
-                      className={styles.canvas}
-                    />
-                  )}
+                  <MagnetDots intro={false} ariaLabel={name} className={styles.canvas} />
                 </div>
               </div>
             ) : (

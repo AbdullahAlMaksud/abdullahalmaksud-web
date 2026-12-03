@@ -1,28 +1,23 @@
-import type { CSSProperties, ReactNode } from "react";
-import styles from "./FullScreenLoader.module.css";
-import { AnimatedPortraitMark } from "./AnimatedPortraitMark";
+import Image from "next/image";
 
-/** Shared full-page loading state. Pass a translated label for assistive technology. */
-export function FullScreenLoader({
-  label,
-  children,
-  style,
-}: {
-  label?: string;
-  children?: ReactNode;
-  style?: CSSProperties;
-}) {
+/** Shown by the root provider only while it restores the browser session preferences. */
+export function FullScreenLoader() {
   return (
     <div
-      className={styles.screen}
-      style={style}
+      data-session-loader
       role="status"
-      aria-label={label}
-      aria-live="polite"
-      aria-busy="true"
+      aria-label="Loading portfolio"
+      className="fixed inset-0 z-[200] grid place-items-center bg-[#F7F7F5]"
     >
-      {children ?? <AnimatedPortraitMark className={styles.mark} />}
-      {label && <span className={styles.label}>{label}</span>}
+      <Image
+        src="/images/brand/face-loader.svg"
+        alt=""
+        width={150}
+        height={171}
+        preload
+        unoptimized
+        className="w-32 motion-safe:animate-pulse sm:w-40"
+      />
     </div>
   );
 }

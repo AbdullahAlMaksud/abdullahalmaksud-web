@@ -32,9 +32,16 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({ isOpen, on
   const { locale } = useSite();
   const [query, setQuery] = useState("");
 
-  const { data: blogsRes } = useBlogsQuery({ published: true, limit: 30 });
-  const { data: projectsRes } = useProjectsQuery({ limit: 30 });
-  const { data: booksRes } = useBooksQuery();
+  const { data: blogsRes, isPending: blogsPending } = useBlogsQuery(
+    { published: true, limit: 30 },
+    { enabled: isOpen }
+  );
+  const { data: projectsRes, isPending: projectsPending } = useProjectsQuery(
+    { limit: 30 },
+    { enabled: isOpen }
+  );
+  const { data: booksRes, isPending: booksPending } = useBooksQuery({ enabled: isOpen });
+  const loading = blogsPending || projectsPending || booksPending;
 
   const allItems = useMemo<SearchHit[]>(() => {
     const hits: SearchHit[] = [];
@@ -120,7 +127,17 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({ isOpen, on
         </div>
 
         <div className="max-h-[360px] divide-y divide-neutral-100 overflow-y-auto">
-          {filtered.length === 0 ? (
+          {loading && (
+            <div
+              role="status"
+              aria-label={locale === "bn" ? "ফলাফল লোড হচ্ছে" : "Loading results"}
+              className="space-y-3 px-5 py-4 motion-safe:animate-pulse"
+            >
+              <div className="h-3 w-3/4 bg-neutral-200" />
+              <div className="h-3 w-1/2 bg-neutral-200" />
+            </div>
+          )}
+          {!loading && filtered.length === 0 ? (
             <div className="px-5 py-10 text-center font-mono text-xs text-neutral-500">
               {locale === "bn" ? "কোনো ফলাফল পাওয়া যায়নি" : "No matching results found."}
             </div>

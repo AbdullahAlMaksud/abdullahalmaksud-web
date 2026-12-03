@@ -2,6 +2,7 @@
 
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { FullScreenLoader } from "@/components/common/FullScreenLoader";
 import { apiClient } from "@/lib/api/client";
 import { useSiteQuery } from "@/services/site";
 import type { SiteLocaleData, SupportedLocale } from "@/types/site";
@@ -143,6 +144,7 @@ export const SiteProvider: React.FC<{ children: React.ReactNode }> = ({ children
         retry,
       }}
     >
+      {!localeReady && <FullScreenLoader />}
       {children}
     </SiteContext.Provider>
   );
