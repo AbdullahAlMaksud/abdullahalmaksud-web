@@ -31,7 +31,7 @@ export const ContactScreen = () => {
   const cvUrl = site.meta.cvUrl || "";
 
   return (
-    <div className="flex min-h-screen flex-col justify-between bg-white text-black">
+    <div className="flex min-h-screen flex-col justify-between bg-[#F7F7F5] text-black">
       <div>
         <TopHeader />
 
