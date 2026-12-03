@@ -108,13 +108,7 @@ export const ProjectDetailScreen: React.FC<ProjectDetailScreenProps> = ({ slug }
   return (
     <div className="flex min-h-screen flex-col justify-between bg-[#F7F7F5] text-[#111]">
       <div>
-        <TopHeader
-          backHref="/#design"
-          contextLabel={
-            [project.year, project.status].filter(Boolean).join(" · ") ||
-            (locale === "bn" ? "প্রজেক্ট" : "Project")
-          }
-        />
+        <TopHeader />
 
         <main className="mx-auto my-8 max-w-4xl space-y-10 bg-white px-6 py-10 shadow-[0_8px_32px_rgba(0,0,0,0.04)] sm:my-12 sm:px-12 sm:py-14">
           <header className="space-y-5 border-b border-neutral-200 pb-8">

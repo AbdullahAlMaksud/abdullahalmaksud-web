@@ -82,7 +82,7 @@ export const BookDetailScreen: React.FC<BookDetailScreenProps> = ({ slug }) => {
   return (
     <div className="flex min-h-screen flex-col justify-between bg-white text-black">
       <div>
-        <TopHeader backHref="/#books" contextLabel={site.ui.bookSpecLabel} />
+        <TopHeader />
 
         <main>
           <section className="border-b border-neutral-200 py-12 sm:py-16">

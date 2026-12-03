@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowLeft, Menu, ArrowUpRight, Search, Settings } from "lucide-react";
+import { Menu, ArrowUpRight, Search, Settings } from "lucide-react";
 import { useSite } from "@/contexts/SiteContext";
 import { GlobalSearchModal } from "@/components/interactive/GlobalSearchModal";
 import {
@@ -39,19 +39,12 @@ export const AAMonogram: React.FC<{ className?: string }> = ({ className = "h-7 
   </svg>
 );
 
-interface TopHeaderProps {
-  backHref?: string;
-  backLabel?: string;
-  contextLabel?: React.ReactNode;
-}
-
-export const TopHeader = ({ backHref, backLabel, contextLabel }: TopHeaderProps) => {
+export const TopHeader = () => {
   const pathname = usePathname();
   const { locale, site } = useSite();
   const [isSearchOpen, setIsSearchOpen] = useState(false);
 
   const nav = site?.nav;
-  const homeLabel = nav?.backToHome ?? (locale === "bn" ? "হোমে ফিরুন" : "Back to home");
   const siteName = site?.meta?.siteName || "Abdullah Al Maksud";
   const cvUrl = site?.meta?.cvUrl || "";
   const settingsLabel = locale === "bn" ? "সেটিংস" : "Settings";
@@ -198,21 +191,6 @@ export const TopHeader = ({ backHref, backLabel, contextLabel }: TopHeaderProps)
             </Sheet>
           </div>
         </div>
-        {backHref && (
-          <div className="page-container flex min-h-11 items-center justify-between gap-6 py-1 font-mono text-[11px] leading-relaxed tracking-wider uppercase">
-            <Link
-              href={backHref}
-              aria-label={backLabel || homeLabel}
-              className="inline-flex min-h-9 min-w-0 items-center gap-2 text-neutral-700 hover:text-black focus-visible:outline-offset-4"
-            >
-              <ArrowLeft className="size-3.5 shrink-0" aria-hidden="true" />
-              <span className="[overflow-wrap:anywhere]">{backLabel ?? homeLabel}</span>
-            </Link>
-            <span className="min-w-0 text-end [overflow-wrap:anywhere] text-neutral-600">
-              {contextLabel}
-            </span>
-          </div>
-        )}
       </header>
 
       <GlobalSearchModal isOpen={isSearchOpen} onClose={() => setIsSearchOpen(false)} />

@@ -80,14 +80,7 @@ export const CaseStudiesScreen: React.FC = () => {
   return (
     <div className="flex min-h-screen flex-col justify-between bg-[#F7F7F5] text-[#111]">
       <div>
-        <TopHeader
-          backHref="/"
-          contextLabel={
-            <>
-              {studies.length} {locale === "bn" ? "টি কেস স্টাডি" : "case studies"}
-            </>
-          }
-        />
+        <TopHeader />
 
         <main>
           <PageIntro>

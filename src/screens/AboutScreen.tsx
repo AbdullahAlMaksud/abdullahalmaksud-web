@@ -412,7 +412,7 @@ export const AboutScreen = () => {
   return (
     <div className="flex min-h-screen flex-col justify-between bg-[#F7F7F5] text-[#111]">
       <div>
-        <TopHeader backHref="/" backLabel={actions.backLabel} contextLabel={about.header.badge} />
+        <TopHeader />
 
         {/* About Hero: Biography & CV Download */}
         <PageIntro>

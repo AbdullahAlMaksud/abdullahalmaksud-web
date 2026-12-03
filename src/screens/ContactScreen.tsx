@@ -33,7 +33,7 @@ export const ContactScreen = () => {
   return (
     <div className="flex min-h-screen flex-col justify-between bg-[#F7F7F5] text-black">
       <div>
-        <TopHeader backHref="/" contextLabel={site.contact.badge} />
+        <TopHeader />
 
         <PageIntro>
           <div className="grid items-start gap-8 lg:grid-cols-2 lg:gap-12">

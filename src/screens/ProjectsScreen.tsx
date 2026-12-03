@@ -216,14 +216,7 @@ export const ProjectsScreen: React.FC = () => {
   return (
     <div className="flex min-h-screen flex-col justify-between bg-[#F7F7F5] text-[#111]">
       <div>
-        <TopHeader
-          backHref="/"
-          contextLabel={
-            <>
-              {filteredProjects.length} {locale === "bn" ? "টি প্রজেক্ট" : "projects"}
-            </>
-          }
-        />
+        <TopHeader />
 
         {/* Header */}
         <PageIntro>

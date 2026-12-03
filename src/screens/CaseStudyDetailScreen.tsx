@@ -49,11 +49,7 @@ export function CaseStudyDetailScreen({
     : Boolean(study.content);
   return (
     <div className="flex min-h-screen flex-col bg-[#F7F7F5] text-[#111]">
-      <TopHeader
-        backHref="/case-studies"
-        backLabel={allStudies}
-        contextLabel={locale === "bn" ? "কেস স্টাডি" : "Case study"}
-      />
+      <TopHeader />
       <main className="mx-auto w-full max-w-4xl min-w-0 flex-1 px-5 py-10 sm:px-8 sm:py-16">
         <article className="min-w-0 border border-neutral-200 bg-white px-6 py-8 sm:px-10 sm:py-12">
           <header className="space-y-5 border-b border-neutral-200 pb-8">

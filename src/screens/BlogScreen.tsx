@@ -100,13 +100,7 @@ function FeaturedPostHero({ post }: { post: BlogPost }) {
 }
 
 export const BlogScreen = () => {
-  const {
-    site,
-    locale,
-    isLoading: isSiteLoading,
-    isError: isSiteError,
-    retry: retrySite,
-  } = useSite();
+  const { site, isLoading: isSiteLoading, isError: isSiteError, retry: retrySite } = useSite();
   const [searchQuery, setSearchQuery] = useState("");
   const [sortBy, setSortBy] = useState<string>("newest");
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
@@ -175,14 +169,7 @@ export const BlogScreen = () => {
   return (
     <div className="flex min-h-screen flex-col justify-between bg-[#F7F7F5] text-[#111]">
       <div>
-        <TopHeader
-          backHref="/"
-          contextLabel={
-            <>
-              {filteredAndSortedPosts.length} {locale === "bn" ? "টি লেখা" : "articles"}
-            </>
-          }
-        />
+        <TopHeader />
 
         <PageIntro>
           <PageTitle>{site.ui.blogTitle}</PageTitle>

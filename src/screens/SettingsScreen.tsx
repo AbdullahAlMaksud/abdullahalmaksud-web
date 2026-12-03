@@ -107,7 +107,7 @@ export const SettingsScreen = () => {
 
   return (
     <div className="min-h-screen">
-      <TopHeader backHref="/" contextLabel={t.title} />
+      <TopHeader />
       <main>
         <PageIntro>
           <PageTitle>{t.title}</PageTitle>
