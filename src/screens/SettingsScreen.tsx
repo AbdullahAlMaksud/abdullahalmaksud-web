@@ -1,6 +1,7 @@
 "use client";
 
 import { useId } from "react";
+import { PageIntro, PageTitle } from "@/components/layout/PageIntro";
 import { TopHeader } from "@/components/layout/TopHeader";
 import { Card, CardContent } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
@@ -106,48 +107,49 @@ export const SettingsScreen = () => {
 
   return (
     <div className="min-h-screen">
-      <TopHeader />
-      <main className="mx-auto max-w-3xl px-5 pt-12 pb-20 sm:px-8 sm:pt-20">
-        <h1 className="font-display text-4xl font-bold tracking-tight text-[#111] sm:text-5xl">
-          {t.title}
-        </h1>
-        <p className="mt-4 text-base text-neutral-600">{t.description}</p>
-
-        <Card className="mt-8">
-          <CardContent className="px-6 py-1 sm:px-8">
-            <PreferenceSelect
-              label={t.language}
-              value={locale}
-              options={languageOptions}
-              onChange={setLocale}
-              disabled={!localeReady}
-            />
-            <Separator />
-            <PreferenceSelect
-              label={t.font}
-              value={appearance.font}
-              options={[
-                { value: "default", label: t.default },
-                { value: "sans", label: t.sans },
-                { value: "serif", label: t.serif },
-              ]}
-              onChange={(font) => setAppearance({ ...appearance, font })}
-              disabled={!localeReady}
-            />
-            <Separator />
-            <PreferenceSelect
-              label={t.textSize}
-              value={appearance.textSize}
-              options={[
-                { value: "small", label: t.small },
-                { value: "default", label: t.default },
-                { value: "large", label: t.large },
-              ]}
-              onChange={(textSize) => setAppearance({ ...appearance, textSize })}
-              disabled={!localeReady}
-            />
-          </CardContent>
-        </Card>
+      <TopHeader backHref="/" contextLabel={t.title} />
+      <main>
+        <PageIntro>
+          <PageTitle>{t.title}</PageTitle>
+          <p className="mt-3 text-base text-neutral-600">{t.description}</p>
+        </PageIntro>
+        <div className="page-container pb-20">
+          <Card>
+            <CardContent className="px-6 py-1 sm:px-8">
+              <PreferenceSelect
+                label={t.language}
+                value={locale}
+                options={languageOptions}
+                onChange={setLocale}
+                disabled={!localeReady}
+              />
+              <Separator />
+              <PreferenceSelect
+                label={t.font}
+                value={appearance.font}
+                options={[
+                  { value: "default", label: t.default },
+                  { value: "sans", label: t.sans },
+                  { value: "serif", label: t.serif },
+                ]}
+                onChange={(font) => setAppearance({ ...appearance, font })}
+                disabled={!localeReady}
+              />
+              <Separator />
+              <PreferenceSelect
+                label={t.textSize}
+                value={appearance.textSize}
+                options={[
+                  { value: "small", label: t.small },
+                  { value: "default", label: t.default },
+                  { value: "large", label: t.large },
+                ]}
+                onChange={(textSize) => setAppearance({ ...appearance, textSize })}
+                disabled={!localeReady}
+              />
+            </CardContent>
+          </Card>
+        </div>
       </main>
     </div>
   );

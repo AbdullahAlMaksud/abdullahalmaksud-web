@@ -108,22 +108,13 @@ export const ProjectDetailScreen: React.FC<ProjectDetailScreenProps> = ({ slug }
   return (
     <div className="flex min-h-screen flex-col justify-between bg-[#F7F7F5] text-[#111]">
       <div>
-        <TopHeader />
-
-        <div className="border-b border-black/10 bg-white/70 backdrop-blur-sm">
-          <div className="mx-auto flex max-w-5xl items-center justify-between px-5 py-4 sm:px-8">
-            <Link
-              href="/#design"
-              className="inline-flex items-center gap-2 font-mono text-xs font-medium tracking-wider text-neutral-600 uppercase transition-colors hover:text-[#111]"
-            >
-              <ArrowLeft className="h-3.5 w-3.5" />
-              <span>{site.nav.backToHome}</span>
-            </Link>
-            <span className="font-mono text-[11px] tracking-widest text-neutral-400 uppercase">
-              {[project.year, project.status].filter(Boolean).join(" · ") || "PROJECT"}
-            </span>
-          </div>
-        </div>
+        <TopHeader
+          backHref="/#design"
+          contextLabel={
+            [project.year, project.status].filter(Boolean).join(" · ") ||
+            (locale === "bn" ? "প্রজেক্ট" : "Project")
+          }
+        />
 
         <main className="mx-auto my-8 max-w-4xl space-y-10 bg-white px-6 py-10 shadow-[0_8px_32px_rgba(0,0,0,0.04)] sm:my-12 sm:px-12 sm:py-14">
           <header className="space-y-5 border-b border-neutral-200 pb-8">

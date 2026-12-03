@@ -49,24 +49,11 @@ export function CaseStudyDetailScreen({
     : Boolean(study.content);
   return (
     <div className="flex min-h-screen flex-col bg-[#F7F7F5] text-[#111]">
-      <TopHeader />
-      <nav
-        aria-label={locale === "bn" ? "কেস স্টাডি নেভিগেশন" : "Case study navigation"}
-        className="border-b border-black/10 bg-white/70"
-      >
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-4 sm:px-8">
-          <Link
-            href="/case-studies"
-            className="inline-flex items-center gap-2 font-mono text-xs tracking-wider text-neutral-600 uppercase hover:text-black"
-          >
-            <ArrowLeft aria-hidden="true" className="h-3.5 w-3.5" />
-            {allStudies}
-          </Link>
-          <span className="font-mono text-[11px] tracking-widest text-neutral-400 uppercase">
-            {locale === "bn" ? "কেস স্টাডি" : "Case study"}
-          </span>
-        </div>
-      </nav>
+      <TopHeader
+        backHref="/case-studies"
+        backLabel={allStudies}
+        contextLabel={locale === "bn" ? "কেস স্টাডি" : "Case study"}
+      />
       <main className="mx-auto w-full max-w-4xl min-w-0 flex-1 px-5 py-10 sm:px-8 sm:py-16">
         <article className="min-w-0 border border-neutral-200 bg-white px-6 py-8 sm:px-10 sm:py-12">
           <header className="space-y-5 border-b border-neutral-200 pb-8">

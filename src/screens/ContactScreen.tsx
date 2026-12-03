@@ -1,12 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import { PageIntro, PageTitle } from "@/components/layout/PageIntro";
 import { TopHeader } from "@/components/layout/TopHeader";
 import { Footer } from "@/components/layout/Footer";
 import { NetworkErrorView } from "@/components/common/NetworkErrorView";
 import { PageSkeleton } from "@/components/common/PageSkeleton";
-import { ArrowLeft, Mail, Copy, Check, Download, Calendar, Clock } from "lucide-react";
+import { Mail, Copy, Check, Download, Calendar, Clock } from "lucide-react";
 import { ContactForm } from "@/screens/contact/ContactForm";
 import { useSite } from "@/contexts/SiteContext";
 
@@ -33,37 +33,20 @@ export const ContactScreen = () => {
   return (
     <div className="flex min-h-screen flex-col justify-between bg-[#F7F7F5] text-black">
       <div>
-        <TopHeader />
+        <TopHeader backHref="/" contextLabel={site.contact.badge} />
 
-        <div className="border-b border-neutral-200">
-          <div className="mx-auto flex max-w-5xl items-center justify-between px-5 py-4 sm:px-8">
-            <Link
-              href="/"
-              className="inline-flex items-center gap-2 font-mono text-xs font-medium tracking-wider text-neutral-600 uppercase transition-colors hover:text-black"
-            >
-              <ArrowLeft className="h-3.5 w-3.5" />
-              <span>{site.nav.backToHome}</span>
-            </Link>
-            <span className="font-mono text-[11px] tracking-widest text-neutral-400 uppercase">
-              {site.contact.badge}
-            </span>
-          </div>
-        </div>
-
-        <section className="mx-auto max-w-5xl px-5 py-12 sm:px-8 sm:py-16">
-          <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-14">
-            <div className="space-y-8 lg:col-span-5">
+        <PageIntro>
+          <div className="grid items-start gap-8 lg:grid-cols-2 lg:gap-12">
+            <div className="min-w-0 space-y-8">
               <div className="space-y-3">
-                <h1 className="font-sans text-3xl leading-[1.05] font-extrabold tracking-tight text-black uppercase sm:text-4xl">
-                  {site.contact.headline}
-                </h1>
+                <PageTitle>{site.contact.headline}</PageTitle>
 
                 <p className="font-editorial-body pt-1 text-base leading-relaxed text-neutral-700">
                   {site.contact.intro}
                 </p>
               </div>
 
-              <div className="space-y-4 border-t border-neutral-200 pt-5">
+              <div className="space-y-4">
                 <div className="flex items-start space-x-3">
                   <Clock className="mt-1 h-4 w-4 shrink-0 text-black" />
                   <div>
@@ -126,11 +109,11 @@ export const ContactScreen = () => {
               </div>
             </div>
 
-            <div className="border border-neutral-200 p-6 sm:p-8 lg:col-span-7">
+            <div className="min-w-0">
               <ContactForm />
             </div>
           </div>
-        </section>
+        </PageIntro>
       </div>
 
       <Footer

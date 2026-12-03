@@ -3,12 +3,13 @@
 import { useState, useMemo, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { PageIntro, PageTitle } from "@/components/layout/PageIntro";
 import { TopHeader } from "@/components/layout/TopHeader";
 import { Footer } from "@/components/layout/Footer";
 import { NetworkErrorView } from "@/components/common/NetworkErrorView";
 import { PageSkeleton } from "@/components/common/PageSkeleton";
 import { Input } from "@/components/ui/input";
-import { ArrowLeft, Search, X, LayoutGrid, List, ArrowUpRight } from "lucide-react";
+import { Search, X, LayoutGrid, List, ArrowUpRight } from "lucide-react";
 import {
   Select,
   SelectContent,
@@ -99,7 +100,13 @@ function FeaturedPostHero({ post }: { post: BlogPost }) {
 }
 
 export const BlogScreen = () => {
-  const { site, isLoading: isSiteLoading, isError: isSiteError, retry: retrySite } = useSite();
+  const {
+    site,
+    locale,
+    isLoading: isSiteLoading,
+    isError: isSiteError,
+    retry: retrySite,
+  } = useSite();
   const [searchQuery, setSearchQuery] = useState("");
   const [sortBy, setSortBy] = useState<string>("newest");
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
@@ -168,39 +175,21 @@ export const BlogScreen = () => {
   return (
     <div className="flex min-h-screen flex-col justify-between bg-[#F7F7F5] text-[#111]">
       <div>
-        <TopHeader />
+        <TopHeader
+          backHref="/"
+          contextLabel={
+            <>
+              {filteredAndSortedPosts.length} {locale === "bn" ? "টি লেখা" : "articles"}
+            </>
+          }
+        />
 
-        <div className="border-b border-neutral-200 bg-white/70">
-          <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4 sm:px-8">
-            <Link
-              href="/"
-              className="inline-flex items-center gap-2 font-mono text-xs font-medium tracking-wider text-neutral-600 uppercase transition-colors hover:text-black"
-            >
-              <ArrowLeft className="h-3.5 w-3.5" />
-              <span>{site.nav.backToHome}</span>
-            </Link>
-            <div className="font-mono text-[11px] tracking-widest text-neutral-400 uppercase">
-              {filteredAndSortedPosts.length} ARTICLES
-            </div>
-          </div>
-        </div>
-
-        {/* Header */}
-        <section className="border-b border-neutral-200 bg-white">
-          <div className="mx-auto max-w-6xl px-5 py-10 sm:px-8 sm:py-14">
-            <div className="flex flex-col gap-1">
-              <span className="font-mono text-[10px] tracking-[0.2em] text-neutral-400 uppercase">
-                WRITINGS &amp; MONOGRAPHS
-              </span>
-              <h1 className="font-display text-4xl font-bold tracking-tight text-[#111] sm:text-5xl lg:text-6xl">
-                {site.ui.blogTitle}
-              </h1>
-            </div>
-          </div>
-        </section>
+        <PageIntro>
+          <PageTitle>{site.ui.blogTitle}</PageTitle>
+        </PageIntro>
 
         {/* Search & Sort Toolbar */}
-        <section className="border-b border-neutral-200 bg-white">
+        <section className="bg-page-surface">
           <div className="mx-auto flex max-w-6xl flex-col justify-between gap-3 px-5 py-4 sm:flex-row sm:items-center sm:px-8">
             <div className="relative w-full sm:w-72">
               <Search className="absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-neutral-400" />

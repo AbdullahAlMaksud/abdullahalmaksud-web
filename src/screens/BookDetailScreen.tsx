@@ -82,22 +82,7 @@ export const BookDetailScreen: React.FC<BookDetailScreenProps> = ({ slug }) => {
   return (
     <div className="flex min-h-screen flex-col justify-between bg-white text-black">
       <div>
-        <TopHeader />
-
-        <div className="border-b border-neutral-200">
-          <div className="mx-auto flex max-w-5xl items-center justify-between px-5 py-4 sm:px-8">
-            <Link
-              href="/#books"
-              className="inline-flex items-center gap-2 font-mono text-xs font-medium tracking-wider text-neutral-600 uppercase transition-colors hover:text-black"
-            >
-              <ArrowLeft className="h-3.5 w-3.5" />
-              <span>{site.nav.backToHome}</span>
-            </Link>
-            <span className="font-mono text-[11px] tracking-widest text-neutral-400 uppercase">
-              {site.ui.bookSpecLabel}
-            </span>
-          </div>
-        </div>
+        <TopHeader backHref="/#books" contextLabel={site.ui.bookSpecLabel} />
 
         <main>
           <section className="border-b border-neutral-200 py-12 sm:py-16">

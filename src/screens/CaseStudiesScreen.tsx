@@ -4,7 +4,8 @@ import { CaseStudyEmptyState } from "@/components/content/CaseStudyEmptyState";
 
 import React, { useMemo } from "react";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
+import { PageIntro, PageTitle } from "@/components/layout/PageIntro";
 import { TopHeader } from "@/components/layout/TopHeader";
 import { Footer } from "@/components/layout/Footer";
 import { NetworkErrorView } from "@/components/common/NetworkErrorView";
@@ -79,34 +80,26 @@ export const CaseStudiesScreen: React.FC = () => {
   return (
     <div className="flex min-h-screen flex-col justify-between bg-[#F7F7F5] text-[#111]">
       <div>
-        <TopHeader />
+        <TopHeader
+          backHref="/"
+          contextLabel={
+            <>
+              {studies.length} {locale === "bn" ? "টি কেস স্টাডি" : "case studies"}
+            </>
+          }
+        />
 
-        <div className="border-b border-neutral-200 bg-white/70">
-          <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4 sm:px-8">
-            <Link
-              href="/"
-              className="inline-flex items-center gap-2 font-mono text-xs font-medium tracking-wider text-neutral-600 uppercase transition-colors hover:text-[#111]"
-            >
-              <ArrowLeft className="h-3.5 w-3.5" />
-              <span>{site.nav.backToHome}</span>
-            </Link>
-            <span className="font-mono text-[11px] tracking-widest text-neutral-400 uppercase">
-              {studies.length} {locale === "bn" ? "টি কেস স্টাডি" : "CASE STUDIES"}
-            </span>
-          </div>
-        </div>
+        <main>
+          <PageIntro>
+            <div className="max-w-2xl space-y-3">
+              <PageTitle>{pageTitle}</PageTitle>
+              <p className="font-editorial-body text-base leading-relaxed text-neutral-600">
+                {subtitle}
+              </p>
+            </div>
+          </PageIntro>
 
-        <main className="mx-auto max-w-6xl px-5 py-14 sm:px-8 sm:py-20">
-          <header className="mb-12 max-w-2xl space-y-3">
-            <h1 className="font-display text-4xl font-bold tracking-tight text-[#111] sm:text-5xl">
-              {pageTitle}
-            </h1>
-            <p className="font-editorial-body text-base leading-relaxed text-neutral-600">
-              {subtitle}
-            </p>
-          </header>
-
-          <div className="space-y-4">
+          <div className="page-container space-y-4 pb-14 sm:pb-20">
             {!studies.length && <CaseStudyEmptyState />}
             {studies.map((item, idx) => (
               <Link

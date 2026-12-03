@@ -2,12 +2,13 @@
 
 import React from "react";
 import Link from "next/link";
+import { PageIntro, PageTitle } from "@/components/layout/PageIntro";
 import { TopHeader } from "@/components/layout/TopHeader";
 import { Footer } from "@/components/layout/Footer";
 import { NetworkErrorView } from "@/components/common/NetworkErrorView";
 import { PageSkeleton } from "@/components/common/PageSkeleton";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, Download, ArrowUpRight, Mail, MapPin } from "lucide-react";
+import { Download, ArrowUpRight, Mail, MapPin } from "lucide-react";
 import { useSite } from "@/contexts/SiteContext";
 import { useAboutQuery } from "@/services/about";
 import { ABOUT_SECTION_IDS, type AboutSectionId, type SupportedLocale } from "@/types/site";
@@ -411,31 +412,13 @@ export const AboutScreen = () => {
   return (
     <div className="flex min-h-screen flex-col justify-between bg-[#F7F7F5] text-[#111]">
       <div>
-        <TopHeader />
-
-        {/* Breadcrumb Bar */}
-        <div className="border-y border-neutral-200 bg-white/70">
-          <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4 sm:px-8">
-            <Link
-              href="/"
-              className="inline-flex items-center gap-2 font-mono text-xs font-medium tracking-wider text-neutral-600 uppercase transition-colors hover:text-[#111]"
-            >
-              <ArrowLeft className="h-3.5 w-3.5" />
-              <span>{actions.backLabel ?? site.nav.backToHome}</span>
-            </Link>
-            <span className="font-mono text-[11px] tracking-widest text-neutral-400 uppercase">
-              {about.header.badge}
-            </span>
-          </div>
-        </div>
+        <TopHeader backHref="/" backLabel={actions.backLabel} contextLabel={about.header.badge} />
 
         {/* About Hero: Biography & CV Download */}
-        <section className="border-b border-neutral-200 bg-white">
-          <div className="mx-auto grid max-w-6xl grid-cols-1 items-start gap-8 px-5 py-12 sm:px-8 sm:py-16 lg:grid-cols-12 lg:gap-12">
-            <div className="space-y-4 lg:col-span-6">
-              <h1 className="font-display text-4xl leading-[1.02] font-bold tracking-tight text-[#111] sm:text-5xl">
-                {about.header.name ?? site.identity.name}
-              </h1>
+        <PageIntro>
+          <div className="grid items-start gap-8 lg:grid-cols-2 lg:gap-12">
+            <div className="min-w-0 space-y-4">
+              <PageTitle>{about.header.name ?? site.identity.name}</PageTitle>
 
               <p className="font-mono text-xs tracking-wider text-neutral-600 uppercase">
                 {about.header.role ?? site.identity.role}
@@ -488,18 +471,18 @@ export const AboutScreen = () => {
               </div>
             </div>
 
-            <div className="space-y-4 lg:col-span-6">
-              <p className="font-editorial-body border-l-2 border-[#111] pl-5 text-base leading-relaxed text-neutral-800 sm:text-lg">
+            <div className="min-w-0 space-y-4">
+              <p className="font-editorial-body text-base leading-relaxed text-neutral-800 sm:text-lg">
                 {about.header.intro}
               </p>
               {secondaryBio && (
-                <p className="font-editorial-body pl-5 text-sm leading-relaxed text-neutral-600 sm:text-base">
+                <p className="font-editorial-body text-sm leading-relaxed text-neutral-600 sm:text-base">
                   {secondaryBio}
                 </p>
               )}
             </div>
           </div>
-        </section>
+        </PageIntro>
 
         {(about.sectionOrder ?? ABOUT_SECTION_IDS).map((id) => (
           <React.Fragment key={id}>{sectionContent[id]}</React.Fragment>

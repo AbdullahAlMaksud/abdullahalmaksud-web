@@ -3,16 +3,8 @@
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import {
-  ArrowLeft,
-  ArrowRight,
-  ArrowUpRight,
-  Code2,
-  LayoutGrid,
-  List,
-  Search,
-  X,
-} from "lucide-react";
+import { ArrowRight, ArrowUpRight, Code2, LayoutGrid, List, Search, X } from "lucide-react";
+import { PageIntro, PageTitle } from "@/components/layout/PageIntro";
 import { TopHeader } from "@/components/layout/TopHeader";
 import { Footer } from "@/components/layout/Footer";
 import { NetworkErrorView } from "@/components/common/NetworkErrorView";
@@ -224,37 +216,27 @@ export const ProjectsScreen: React.FC = () => {
   return (
     <div className="flex min-h-screen flex-col justify-between bg-[#F7F7F5] text-[#111]">
       <div>
-        <TopHeader />
-
-        <div className="border-y border-neutral-200 bg-white/70">
-          <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4 sm:px-8">
-            <Link
-              href="/"
-              className="inline-flex items-center gap-2 font-mono text-xs font-medium tracking-wider text-neutral-600 uppercase transition-colors hover:text-[#111]"
-            >
-              <ArrowLeft className="h-3.5 w-3.5" />
-              <span>{site.nav.backToHome}</span>
-            </Link>
-            <span className="font-mono text-[11px] tracking-widest text-neutral-400 uppercase">
-              {filteredProjects.length} {locale === "bn" ? "টি প্রজেক্ট" : "PROJECTS"}
-            </span>
-          </div>
-        </div>
+        <TopHeader
+          backHref="/"
+          contextLabel={
+            <>
+              {filteredProjects.length} {locale === "bn" ? "টি প্রজেক্ট" : "projects"}
+            </>
+          }
+        />
 
         {/* Header */}
-        <section className="border-b border-neutral-200 bg-white">
-          <div className="mx-auto max-w-6xl space-y-3 px-5 py-10 sm:px-8 sm:py-14">
-            <h1 className="font-display text-4xl font-bold tracking-tight text-[#111] sm:text-5xl">
-              {pageTitle}
-            </h1>
+        <PageIntro>
+          <div className="space-y-3">
+            <PageTitle>{pageTitle}</PageTitle>
             <p className="font-editorial-body max-w-2xl text-base leading-relaxed text-neutral-600">
               {subtitle}
             </p>
           </div>
-        </section>
+        </PageIntro>
 
         {/* Search & View Toggle Toolbar */}
-        <section className="border-b border-neutral-200 bg-white">
+        <section className="bg-page-surface">
           <div className="mx-auto flex max-w-6xl flex-col justify-between gap-3 px-5 py-4 sm:flex-row sm:items-center sm:px-8">
             <div className="relative w-full sm:w-72">
               <Search className="absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-neutral-400" />

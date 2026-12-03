@@ -6,7 +6,6 @@ import { TopHeader } from "@/components/layout/TopHeader";
 import { Footer } from "@/components/layout/Footer";
 import { NetworkErrorView } from "@/components/common/NetworkErrorView";
 import { PageSkeleton } from "@/components/common/PageSkeleton";
-import { ArrowLeft } from "lucide-react";
 import { BlockContentRenderer } from "@/components/content/BlockContentRenderer";
 import { useQuery } from "@tanstack/react-query";
 import { fetchBlogBySlugStrict, mapApiBlogToBlogPost, type ApiBlog } from "@/lib/api/blogs";
@@ -63,22 +62,15 @@ export const BlogPostScreen = ({ initialBlog, slug }: BlogPostScreenProps) => {
   return (
     <div className="flex min-h-screen flex-col justify-between bg-[#F7F7F5] text-[#111]">
       <div>
-        <TopHeader />
-
-        <div className="border-b border-black/10 bg-white/70 backdrop-blur-sm">
-          <div className="mx-auto flex max-w-5xl items-center justify-between px-5 py-4 sm:px-8">
-            <Link
-              href="/blog"
-              className="inline-flex items-center gap-2 font-mono text-xs font-medium tracking-wider text-neutral-600 uppercase transition-colors hover:text-[#111]"
-            >
-              <ArrowLeft className="h-3.5 w-3.5" />
-              <span>{site.nav.allWritings}</span>
-            </Link>
-            <span className="font-mono text-[11px] tracking-widest text-neutral-400 uppercase">
+        <TopHeader
+          backHref="/blog"
+          backLabel={site.nav.allWritings}
+          contextLabel={
+            <>
               {post.category} · {post.type}
-            </span>
-          </div>
-        </div>
+            </>
+          }
+        />
 
         <article className="font-editorial-body mx-auto my-8 max-w-3xl bg-white px-6 py-10 shadow-[0_8px_32px_rgba(0,0,0,0.04)] sm:my-12 sm:px-12 sm:py-14">
           <header className="space-y-4 border-b border-black/10 pb-8">

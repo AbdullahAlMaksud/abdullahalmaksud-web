@@ -96,7 +96,12 @@ html[data-site-text-size="large"] {
   font-size: 112.5%;
 }
 
+@utility page-container {
+  @apply mx-auto w-full max-w-6xl px-5 sm:px-8;
+}
+
 @theme inline {
+  --color-page-surface: #f7f7f5;
   --font-purno: var(--font-purno-face), system-ui, -apple-system, sans-serif;
   --font-sans: var(--font-active-sans);
   --font-serif: var(--font-active-serif);
